@@ -72,7 +72,8 @@ async def prometheus_live(settings: Settings, reference: datetime) -> SourceResu
         elif outcome is None:
             result.notes.append(f"Нет данных: {key} за {window}")
         else:
-            result.metrics.append(MetricObservation(key, window, outcome))
+            # Прирост счётчика по PromQL increase — оценка с экстраполяцией, не точное число событий.
+            result.metrics.append(MetricObservation(key, window, outcome, estimate=(key == "oom_kills")))
 
     if failures == len(outcomes):
         result.status = STATUS_ERROR

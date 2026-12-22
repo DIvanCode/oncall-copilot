@@ -162,6 +162,17 @@ def journal(card: dict) -> dict:
             log(f"  не хватает: {card['missing']}")
         if card["next_step"]:
             log(f"  дальше: {card['next_step']}")
+    grounding = card.get("grounding")
+    if grounding:
+        # Результат проверки обоснования — отдельно от проверки класса.
+        detail = "; ".join(f"{item['id']} — {item['reason']}" for item in grounding["contradictions"])
+        log(f"проверка обоснования: {grounding['status']} — причина «{grounding['title']}»,"
+            f" подтверждают {', '.join(grounding['supports']) or '—'}"
+            + (f"; противоречат: {detail}" if detail else "")
+            + (f"; не относятся: {', '.join(grounding['unrelated'])}" if grounding["unrelated"] else ""))
+        model = card.get("model_answer")
+        if model:
+            log(f"исходная формулировка модели ({model['class']}, {model['cause']}): {model['text']}")
     return card
 
 
@@ -210,7 +221,7 @@ def cmd_insufficient(_: str, __: argparse.Namespace) -> None:
 def cmd_repeat(_: str, __: argparse.Namespace) -> None:
     """Дедупликация проверяется независимо от итога анализа: 10 запросов, 1 ID, 1 создание, 9 повторов, 1 обработка."""
     with profile(PROMETHEUS_MODE="replay", GITLAB_MODE="replay", REPLAY_FILE="/app/dev/d01.json"):
-        before_cards, processed = len(cards(BASE)), wait_healthy(BASE)["worker"]["processed"]
+        processed = wait_healthy(BASE)["worker"]["processed"]
         alert = firing()
         payload = {"version": "4", "status": "firing", "alerts": [alert]}
         with concurrent.futures.ThreadPoolExecutor(max_workers=10) as workers:
@@ -223,10 +234,12 @@ def cmd_repeat(_: str, __: argparse.Namespace) -> None:
         card_id = items[0]["id"]
         log(f"10 одновременных уведомлений → один ID {card_id}, создано 1, повторов 9")
         card = wait_terminal(BASE, card_id)
-        after_cards, after_processed = len(cards(BASE)), call(BASE, "/healthz")["worker"]["processed"]
-        if card["alert"]["repeat_count"] != 9 or after_cards != before_cards + 1 or after_processed - processed != 1:
+        # /api/alerts возвращает только 50 последних карточек. Проверяем именно
+        # это срабатывание по ответам webhook и ID, даже если список заполнен.
+        after_processed = call(BASE, "/healthz")["worker"]["processed"]
+        if card["id"] != card_id or card["alert"]["repeat_count"] != 9 or after_processed - processed != 1:
             raise DemoError(
-                f"дедупликация: повторов {card['alert']['repeat_count']}, карточек +{after_cards - before_cards}, "
+                f"дедупликация: повторов {card['alert']['repeat_count']}, ID {card_id}, "
                 f"обработок +{after_processed - processed}", code=1)
         log("обработка запущена один раз; вторая карточка не создана (итог анализа на это не влияет)")
         journal(card)
@@ -290,12 +303,22 @@ def cmd_live(_: str, args: argparse.Namespace) -> None:
         log(f"доставка Prometheus → Alertmanager → webhook состоялась: карточка {card['id']}")
         card = wait_terminal(BASE, card["id"], timeout=90)
         journal(card)
+        # Проверка класса — отдельно от проверки обоснования.
         if args.accept:
             got = card["hypothesis"]["class"] if card["hypothesis"] else None
             if card["status"] != "READY" or got != expected_class:
                 raise DemoError(
-                    f"диагноз не совпал: ожидался READY/{expected_class}, получено {card['status']}/{got}", code=1)
-            log(f"приёмка: READY/{got} — совпало с ожидаемым")
+                    f"проверка класса не пройдена: ожидался READY/{expected_class}, получено {card['status']}/{got}", code=1)
+            log(f"проверка класса: READY/{got} — совпало с ожидаемым")
+        if args.accept_grounding:
+            grounding = card.get("grounding")
+            if not grounding or grounding["status"] != "supported":
+                raise DemoError(f"проверка обоснования не пройдена: {grounding and grounding['status']}", code=1)
+            model = card["model_answer"]
+            if set(card["hypothesis"]["fact_ids"]) - set(grounding["supports"]):
+                raise DemoError("гипотеза ссылается на факты, не прошедшие проверку", code=1)
+            log(f"проверка обоснования: подтверждено; в гипотезе только проверенные факты;"
+                f" исходные ссылки модели: {', '.join(model['fact_ids'])}")
 
 
 def cmd_decision(_: str, __: argparse.Namespace) -> None:
@@ -318,8 +341,9 @@ def cmd_decision(_: str, __: argparse.Namespace) -> None:
                 if after[field] != card[field]:
                     raise DemoError(f"исходный ответ изменился после решения ({field})", code=1)
             log(f"карточка {card['id']}: решение «{decision}» в {after['decision']['decided_at']}; исходный ответ не изменился")
+        # Список отдаёт только 50 последних карточек: сверяем те, что видны в обоих списках.
         untouched_after = {card["id"]: card["decision"] for card in cards(BASE) if card["id"] in untouched_before}
-        if untouched_after != untouched_before:
+        if any(untouched_after.get(card_id) != decision for card_id, decision in untouched_before.items() if card_id in untouched_after):
             raise DemoError("изменилось решение существовавшей карточки", code=1)
         manual = created[2]
         if call(BASE, f"/api/alerts/{manual['id']}")["decision"] is not None:
@@ -371,7 +395,9 @@ def main() -> None:
     parser.add_argument("--gitlab", default="replay", choices=["replay", "live"],
                         help="replay — пример из dev/, live — имитация GitLab API на стенде")
     parser.add_argument("--timeout", type=float, default=180.0)
-    parser.add_argument("--accept", action="store_true", help="для live: не тот итог или класс — ошибка")
+    parser.add_argument("--accept", action="store_true", help="для live: проверка класса — не тот итог или класс — ошибка")
+    parser.add_argument("--accept-grounding", action="store_true",
+                        help="для live: проверка обоснования — объяснение не подтверждено фактами — ошибка")
     args = parser.parse_args()
     try:
         COMMANDS[args.command](BASE, args)

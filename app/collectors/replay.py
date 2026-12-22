@@ -90,13 +90,16 @@ def gitlab_from_replay(path: str, reference: datetime) -> SourceResult:
         if minutes is None:
             result.notes.append(f"Событие gitlab #{index + 1} пропущено: нет minutes_ago")
             continue
-        # Смещения в примере отсчитываются назад от T.
+        # Смещения в примере отсчитываются назад от T; событие считается завершённым в этот момент.
+        moment = reference - timedelta(minutes=minutes)
         result.events.append(
             GitLabEvent(
                 kind=str(raw.get("kind") or "pipeline"),
                 status=str(raw.get("status") or ""),
-                at=reference - timedelta(minutes=minutes),
+                at=moment,
                 detail=clean_text(raw.get("detail")),
+                created_at=moment,
+                finished_at=moment,
             )
         )
     return result

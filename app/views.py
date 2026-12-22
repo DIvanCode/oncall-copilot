@@ -28,6 +28,8 @@ MODE_LABELS = {"replay": "replay (пример из dev/)", "live": "live (HTTP)
 DECISION_LABELS = {"confirmed": "Подтверждена", "rejected": "Отклонена"}
 STEP_LABELS = ((STATUS_RECEIVED, "Получен"), (STATUS_COLLECTING, "Сбор фактов"), (STATUS_GENERATING, "Обращение к модели"))
 WINDOW_TITLES = {"15m": "за 15 минут", "60m": "за 60 минут"}
+GROUNDING_LABELS = {"supported": "обоснование подтверждено фактами", "contradicted": "объяснение противоречит фактам",
+                    "unsupported": "объяснение не подтверждено фактами"}
 
 
 def elapsed_ms(analysis: Analysis) -> int:
@@ -51,7 +53,13 @@ def limitations(sources) -> list[str]:
 def fact_to_dict(fact) -> dict:
     event = None
     if fact.source == SOURCE_GITLAB and fact.kind:
-        event = {"kind": fact.kind, "status": fact.status, "detail": fact.detail}
+        event = {
+            "kind": fact.kind,
+            "status": fact.status,
+            "detail": fact.detail,
+            "created_at": iso(from_db(fact.event_created_at)) if fact.event_created_at else None,
+            "finished_at": iso(from_db(fact.event_finished_at)) if fact.event_finished_at else None,
+        }
     return {
         "id": fact.key,
         "source": fact.source,
@@ -66,8 +74,10 @@ def fact_to_dict(fact) -> dict:
         "value": fact.value,
         "unit": fact.unit,
         "text": fact.text,
-        # Краткое значение для таблицы и списка: «99 %», «3», «1250 мс».
-        "short": format_value(fact.value, fact.unit) if fact.value is not None else "",
+        # Оценка (прирост счётчика по PromQL) не выдаётся за точное число.
+        "estimate": bool(fact.estimate),
+        # Краткое значение для таблицы и списка: «99 %», «3», «1250 мс», «≈ 2,35» для оценки.
+        "short": (("≈ " if fact.estimate else "") + format_value(fact.value, fact.unit)) if fact.value is not None else "",
         # Структурированные поля события GitLab (вид, статус, описание); у остальных фактов и старых записей — null.
         "event": event,
         # Ссылкой считается только http(s): произвольную строку источника в href не подставляем.
@@ -111,7 +121,20 @@ def analysis_to_dict(analysis: Analysis) -> dict:
             "class": hypothesis.hypothesis_class,
             "text": hypothesis.text,
             "fact_ids": [fact.key for fact in sorted(hypothesis.facts, key=lambda f: f.id)],
+            "cause": hypothesis.cause,
+            # "facts" — текст собран на сервере из фактов, прошедших проверку обоснования.
+            "text_source": hypothesis.text_source,
         },
+        # Исходный ответ модели и проверка его обоснования (у карточек до миграции 0003 — null).
+        "model_answer": None
+        if analysis.model_class is None
+        else {
+            "class": analysis.model_class,
+            "cause": analysis.model_cause,
+            "text": analysis.model_text,
+            "fact_ids": analysis.model_fact_ids or [],
+        },
+        "grounding": analysis.grounding,
         "explanation": analysis.explanation,
         "missing": analysis.missing,
         "next_step": analysis.next_step,
@@ -173,6 +196,7 @@ def analysis_to_view(analysis: Analysis) -> dict:
         other_facts=[fact for fact in facts if fact["id"] not in in_table and fact["source"] != SOURCE_GITLAB],
         # Значения процитированных фактов — рядом с выводом, с переходом к строке таблицы.
         cited=[by_id[fact_id] for fact_id in cited_ids if fact_id in by_id],
+        grounding_label=GROUNDING_LABELS.get(card["grounding"]["status"]) if card["grounding"] else None,
     )
     return card
 

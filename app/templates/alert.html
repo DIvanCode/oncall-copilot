@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Алерт #{{ card.id }} — On-call Copilot{% endblock %}
 {% block content %}
+{% macro fact_links(ids) %}{% for fact_id in ids %}<a class="fact-link" href="#{{ fact_id }}">{{ fact_id }}</a>{% endfor %}{% endmacro %}
 <section class="panel head">
   <div class="head-row">
     <div>
@@ -33,8 +34,11 @@
 
 {% if card.status == "READY" %}
 <section class="panel outcome ok">
-  <div class="eyebrow">Гипотеза ИИ · класс причины: <b>{{ card.hypothesis.class }}</b></div>
+  <div class="eyebrow">Гипотеза ИИ · класс причины: <b>{{ card.hypothesis.class }}</b>{% if card.grounding %} · причина: <b>{{ card.grounding.title }}</b>{% endif %}</div>
   <p class="hypothesis">{{ card.hypothesis.text }}</p>
+  {% if card.hypothesis.text_source == "facts" %}
+  <div class="assembled">Текст собран на сервере из фактов, прошедших проверку обоснования.</div>
+  {% endif %}
   {% if card.cited %}
   <div class="cited">
     <div class="eyebrow">Опирается на факты</div>
@@ -48,7 +52,22 @@
     </ul>
   </div>
   {% endif %}
-  <p class="note">Сформировано моделью {{ card.model.version }}. Это предположение, а не установленная причина: проверьте его по фактам.</p>
+  {% if card.grounding %}
+  <div class="grounding">
+    <span class="badge ok">Проверка обоснования: {{ card.grounding_label }}</span>
+    {% if card.grounding.unrelated %}
+    <span class="muted">модель ссылалась также на факты, которые к причине не относятся: {{ fact_links(card.grounding.unrelated) }}</span>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% if card.model_answer %}
+  <details class="times">
+    <summary>Формулировка модели — исходная, не редактировалась</summary>
+    <p class="note">Модель выбрала класс {{ card.model_answer.class }} и причину {{ card.model_answer.cause }}, сослалась на факты: {{ fact_links(card.model_answer.fact_ids) }}.</p>
+    <p>{{ card.model_answer.text }}</p>
+  </details>
+  {% endif %}
+  <p class="note">Причину и класс выбрала модель {{ card.model.version }}. Это предположение, а не установленная причина: проверьте его по фактам.</p>
   <div class="decision">
     {% if card.decision %}
       <span class="badge neutral">Решение дежурного: {{ card.decision_label }}</span>
@@ -67,10 +86,32 @@
   <p class="hypothesis">{{ card.explanation }}</p>
   {% if card.missing %}<p><b>Чего не хватает:</b> {{ card.missing }}</p>{% endif %}
   {% if card.next_step %}<p><b>Что проверить дальше:</b> {{ card.next_step }}</p>{% endif %}
+  {% if card.grounding %}
+  <div class="grounding">
+    <div class="eyebrow">Проверка обоснования: {{ card.grounding_label }}</div>
+    <p>Модель назвала причину «{{ card.grounding.title }}» (класс {{ card.model_answer.class }}) и сослалась на факты {{ fact_links(card.model_answer.fact_ids) }}.</p>
+    {% if card.grounding.contradictions %}
+    <ul>
+      {% for item in card.grounding.contradictions %}
+      <li><a class="fact-link" href="#{{ item.id }}">{{ item.id }}</a> — {{ item.reason }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if card.grounding.unrelated %}
+    <p class="muted">К причине не относятся: {{ fact_links(card.grounding.unrelated) }}.</p>
+    {% endif %}
+    <details class="times">
+      <summary>Формулировка модели — исходная, не редактировалась</summary>
+      <p>{{ card.model_answer.text }}</p>
+    </details>
+  </div>
+  <p class="note">Объяснение не опубликовано: оно не подтверждается фактами. Исходный ответ сохранён для разбора.</p>
+  {% else %}
   <p class="note">
     Гипотеза и класс не опубликованы, действий для дежурного нет.
     {% if card.status == "ERROR" and card.model %}Собранные факты сохранены; неверный ответ модели хранится в базе отдельно от карточки.{% endif %}
   </p>
+  {% endif %}
 </section>
 {% endif %}
 

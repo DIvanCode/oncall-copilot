@@ -12,7 +12,8 @@ from app.llm.ollama import warmup
 from app.llm.validate import evaluate
 from conftest import SECRET, alert_payload, send_and_wait
 
-FACT_FIELDS = {"id", "source", "period", "metric", "value", "unit", "event", "status", "detail"}
+FACT_FIELDS = {"id", "source", "period", "metric", "value", "unit", "estimate", "signs", "event", "status",
+              "detail", "created", "finished"}
 # Всё, что не должно попадать в запрос: разметка сценария, служебные поля webhook, секреты, пути файлов.
 MARKERS = (
     "MUST_NOT_REACH_MODEL",  # аннотация алерта
@@ -44,7 +45,8 @@ async def test_model_request_matches_whitelist_and_leaks_nothing(stand):
     assert all(word in request["messages"][0]["content"] for word in ("дежурному", "данными", "pipeline", "зависимость", "ресурсы", "конфиг", "fact_ids"))
 
     sent = json.loads(request["messages"][1]["content"])
-    assert set(sent) == {"alert", "sources", "facts"}
+    assert set(sent) == {"alert", "sources", "candidates", "facts"}, "белый список полей запроса"
+    assert set(sent["candidates"][0]) == {"cause", "fact_ids"}
     assert set(sent["alert"]) == {"alertname", "service", "starts_at"}
     assert sent["alert"]["alertname"] == "HighHttp5xx" and sent["alert"]["service"] == "payment"
     assert set(sent["sources"]) == {"prometheus", "gitlab", "loki"}
@@ -60,9 +62,17 @@ async def test_model_request_matches_whitelist_and_leaks_nothing(stand):
     # Модель видит те же факты, что и карточка, — в порядке значимости: события, затем метрики-причины.
     assert {fact["id"] for fact in sent["facts"]} == {fact["id"] for fact in card["facts"]}
     sources_in_order = [fact["source"] for fact in sent["facts"]]
-    assert sources_in_order == sorted(sources_in_order, key=lambda s: s != "gitlab")
-    metrics = [fact["metric"] for fact in sent["facts"] if fact["source"] == "prometheus"]
-    assert metrics.index("memory_limit_used_pct") < metrics.index("http_5xx_pct")
+    assert sources_in_order == sorted(sources_in_order, key=lambda s: s != "gitlab"), "события первыми"
+    windows = [fact["period"] for fact in sent["facts"] if fact["source"] == "prometheus"]
+    assert windows == sorted(windows), "окно 15 минут, затем окно 60 минут"
+    window = [fact for fact in sent["facts"] if fact["source"] == "prometheus" and fact["period"] == "[T−15м, T]"]
+    signed = [fact["metric"] for fact in window if fact["signs"]]
+    assert signed == ["memory_limit_used_pct", "oom_kills"], "факты с признаками причины идут первыми"
+    rest = [fact["metric"] for fact in window if not fact["signs"]]
+    assert rest == sorted(rest) == ["http_5xx_pct", "p95_ms"], "остальные — по алфавиту"
+    assert {c["cause"] for c in sent["candidates"]} == {"memory_pressure", "memory_oom"}, "кандидаты собраны сервером"
+    supporting = [fact["id"] for fact in sent["facts"] if "memory_pressure" in fact.get("signs", [])]
+    assert sorted(next(c for c in sent["candidates"] if c["cause"] == "memory_pressure")["fact_ids"]) == sorted(supporting)
 
 
 async def test_control_markers_absent_from_every_byte_of_the_request(stand):
@@ -97,24 +107,40 @@ async def test_source_failure_reason_carries_no_secret(stand_factory):
 
 
 @pytest.mark.parametrize(
-    ("answer", "expected"),
+    ("declared", "cause", "expected", "fragment"),
     [
-        ("pipeline", "pipeline"),
-        ("dependency", "зависимость"),
-        ("resources", "ресурсы"),
-        ("config", "конфиг"),
-        ("Ресурсы", "ресурсы"),
-        ("network", None),
-        ("依赖性", None),
+        (None, "pipeline_failure", "pipeline", None),
+        (None, "runner_failure", "pipeline", None),
+        (None, "ci_config_error", "pipeline", None),
+        (None, "dependency_timeout", "зависимость", None),
+        (None, "memory_pressure", "ресурсы", None),
+        (None, "memory_oom", "ресурсы", None),
+        (None, "disk_pressure", "ресурсы", None),
+        (None, "cpu_pressure", "ресурсы", None),
+        (None, "deploy_config_error", "конфиг", None),
+        ("Ресурсы", "cpu_pressure", "ресурсы", None),  # названный класс совпал — принимается
+        ("network", "memory_pressure", None, "не соответствует причине"),
+        ("依赖性", "memory_pressure", None, "не соответствует причине"),
+        ("pipeline", "memory_pressure", None, "не соответствует причине"),
+        (None, "leak_somewhere", None, "неизвестная причина"),
+        (None, "pipeline", None, "неизвестная причина"),  # название класса — не код причины
     ],
 )
-def test_class_code_turns_into_card_class_or_error(answer, expected):
-    raw = json.dumps({"status": "ready", "class": answer, "text": "Причина", "fact_ids": ["F1"]})
-    outcome = evaluate(raw, {"F1", "F2"})
+def test_class_follows_the_cause_and_a_declared_class_must_agree(declared, cause, expected, fragment):
+    answer = {"status": "ready", "cause": cause, "text": "Причина", "fact_ids": ["F1"]}
+    if declared is not None:
+        answer["class"] = declared
+    outcome = evaluate(json.dumps(answer), {"F1", "F2"})
     if expected is None:
-        assert outcome.status == STATUS_ERROR and "неизвестный класс" in outcome.explanation
+        assert outcome.status == STATUS_ERROR and fragment in outcome.explanation
     else:
-        assert (outcome.status, outcome.hypothesis_class) == (STATUS_READY, expected)
+        assert (outcome.status, outcome.hypothesis_class, outcome.cause) == (STATUS_READY, expected, cause)
+
+
+def test_cause_must_be_a_known_string():
+    for cause in (None, True, 1, ["memory_pressure"], "", "  "):
+        raw = json.dumps({"status": "ready", "cause": cause, "text": "Причина", "fact_ids": ["F1"]})
+        assert evaluate(raw, {"F1"}).status == STATUS_ERROR
 
 
 async def test_warmup_loads_model_once_and_is_not_an_analysis_call(stand_factory):

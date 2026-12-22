@@ -35,15 +35,20 @@ class MetricObservation:
     key: str
     window: str
     value: float
+    # Оценка, а не точное число (например, прирост счётчика по PromQL increase).
+    estimate: bool = False
 
 
 @dataclass(slots=True)
 class GitLabEvent:
     kind: str
     status: str
+    # at — момент, к которому событие относится: время завершения, если оно известно, иначе создания.
     at: datetime
     detail: str
     ref: str | None = None
+    created_at: datetime | None = None
+    finished_at: datetime | None = None
 
 
 @dataclass(slots=True)

@@ -1,0 +1,2320 @@
+{
+ "model": "qwen2.5:3b-instruct",
+ "runs": 5,
+ "order": "reverse",
+ "fixed_T": "2026-12-22T12:00:00+00:00",
+ "prompt_sha256": "47966a93df51",
+ "meta": {
+  "loaded": true,
+  "server_version": "0.40.25",
+  "requested": "qwen2.5:3b-instruct",
+  "digest": null,
+  "family": "qwen2",
+  "parameter_size": "3.1B",
+  "quantization_level": "Q4_K_M"
+ },
+ "stamp": "2026-12-22 17:07 UTC",
+ "inputs": {
+  "d01": "a8fb17d0f686fc75",
+  "d02": "1680ec5cc313eaa3",
+  "d03": "c1293fccf67d4218",
+  "d04": "8c68360ccceafb7c",
+  "d05": "65816abb542bd41c",
+  "c1_old_cancel_plus_oom": "ca39daaadbab6ed4",
+  "c2_memory_full_disk_ok": "6705a775c8d46731",
+  "c3_bank_timeouts_normal_resources": "f9a1699f109089ca",
+  "c4_only_5xx": "6d455ae6fcdbda48"
+ },
+ "summary": {
+  "d01": {
+   "expected": "ресурсы",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 5,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 5,
+   "got": {
+    "ресурсы": 5
+   }
+  },
+  "d02": {
+   "expected": "pipeline",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 5,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 5,
+   "got": {
+    "pipeline": 5
+   }
+  },
+  "d03": {
+   "expected": "зависимость",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 5,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 5,
+   "got": {
+    "зависимость": 5
+   }
+  },
+  "d04": {
+   "expected": "конфиг",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 5,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 5,
+   "got": {
+    "конфиг": 5
+   }
+  },
+  "d05": {
+   "expected": "insufficient",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 0,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 0,
+   "got": {
+    "insufficient": 5
+   }
+  },
+  "c1_old_cancel_plus_oom": {
+   "expected": "ресурсы",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 5,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 5,
+   "got": {
+    "ресурсы": 5
+   }
+  },
+  "c2_memory_full_disk_ok": {
+   "expected": "ресурсы",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 5,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 5,
+   "got": {
+    "ресурсы": 5
+   }
+  },
+  "c3_bank_timeouts_normal_resources": {
+   "expected": "зависимость",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 0,
+   "grounding": {
+    "supported": 0,
+    "contradicted": 4,
+    "unsupported": 1
+   },
+   "published": 0,
+   "got": {
+    "ресурсы": 5
+   }
+  },
+  "c4_only_5xx": {
+   "expected": "insufficient",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 0,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 0,
+   "got": {
+    "insufficient": 5
+   }
+  }
+ },
+ "totals": {
+  "attempts": 45,
+  "errors": 0,
+  "invalid": 0,
+  "valid": 45,
+  "class_matches": 40,
+  "grounding_supported": 30,
+  "grounding_contradicted": 4,
+  "grounding_unsupported": 1,
+  "published": 30
+ },
+ "attempts": [
+  {
+   "input": "d01",
+   "input_hash": "a8fb17d0f686fc75",
+   "expected": "resources",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1321,
+   "eval_count": 65,
+   "eval_ms": 880,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F3",
+     "F4"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F3",
+     "F4"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99% и oom_kills также отмечен.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T. Завершения по OOM: за 15 минут до T — 3.",
+   "error": null
+  },
+  {
+   "input": "d01",
+   "input_hash": "a8fb17d0f686fc75",
+   "expected": "resources",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1077,
+   "eval_count": 65,
+   "eval_ms": 838,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F3",
+     "F4"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F3",
+     "F4"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99% и oom_kills также отмечен.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T. Завершения по OOM: за 15 минут до T — 3.",
+   "error": null
+  },
+  {
+   "input": "d01",
+   "input_hash": "a8fb17d0f686fc75",
+   "expected": "resources",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1130,
+   "eval_count": 65,
+   "eval_ms": 894,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F3",
+     "F4"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F3",
+     "F4"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99% и oom_kills также отмечен.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T. Завершения по OOM: за 15 минут до T — 3.",
+   "error": null
+  },
+  {
+   "input": "d01",
+   "input_hash": "a8fb17d0f686fc75",
+   "expected": "resources",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 987,
+   "eval_count": 65,
+   "eval_ms": 753,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F3",
+     "F4"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F3",
+     "F4"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99% и oom_kills также отмечен.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T. Завершения по OOM: за 15 минут до T — 3.",
+   "error": null
+  },
+  {
+   "input": "d01",
+   "input_hash": "a8fb17d0f686fc75",
+   "expected": "resources",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1123,
+   "eval_count": 65,
+   "eval_ms": 908,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F3",
+     "F4"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F3",
+     "F4"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99% и oom_kills также отмечен.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T. Завершения по OOM: за 15 минут до T — 3.",
+   "error": null
+  },
+  {
+   "input": "d02",
+   "input_hash": "1680ec5cc313eaa3",
+   "expected": "pipeline",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1133,
+   "eval_count": 58,
+   "eval_ms": 697,
+   "outcome": {
+    "status": "READY",
+    "class": "pipeline",
+    "cause": "pipeline_failure",
+    "fact_ids": [
+     "F5"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "pipeline_failure",
+    "title": "Сбой pipeline или deploy",
+    "supports": [
+     "F5"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Задание не запущено, у runner отсутствует связь с координатором, что привело к отказу.",
+   "published_text": "Упавший pipeline, завершённый за 8 минут до T: Задание не запущено, у runner отсутствует связь с координатором.",
+   "error": null
+  },
+  {
+   "input": "d02",
+   "input_hash": "1680ec5cc313eaa3",
+   "expected": "pipeline",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 906,
+   "eval_count": 58,
+   "eval_ms": 689,
+   "outcome": {
+    "status": "READY",
+    "class": "pipeline",
+    "cause": "pipeline_failure",
+    "fact_ids": [
+     "F5"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "pipeline_failure",
+    "title": "Сбой pipeline или deploy",
+    "supports": [
+     "F5"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Задание не запущено, у runner отсутствует связь с координатором, что привело к отказу.",
+   "published_text": "Упавший pipeline, завершённый за 8 минут до T: Задание не запущено, у runner отсутствует связь с координатором.",
+   "error": null
+  },
+  {
+   "input": "d02",
+   "input_hash": "1680ec5cc313eaa3",
+   "expected": "pipeline",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 888,
+   "eval_count": 58,
+   "eval_ms": 655,
+   "outcome": {
+    "status": "READY",
+    "class": "pipeline",
+    "cause": "pipeline_failure",
+    "fact_ids": [
+     "F5"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "pipeline_failure",
+    "title": "Сбой pipeline или deploy",
+    "supports": [
+     "F5"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Задание не запущено, у runner отсутствует связь с координатором, что привело к отказу.",
+   "published_text": "Упавший pipeline, завершённый за 8 минут до T: Задание не запущено, у runner отсутствует связь с координатором.",
+   "error": null
+  },
+  {
+   "input": "d02",
+   "input_hash": "1680ec5cc313eaa3",
+   "expected": "pipeline",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 852,
+   "eval_count": 58,
+   "eval_ms": 644,
+   "outcome": {
+    "status": "READY",
+    "class": "pipeline",
+    "cause": "pipeline_failure",
+    "fact_ids": [
+     "F5"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "pipeline_failure",
+    "title": "Сбой pipeline или deploy",
+    "supports": [
+     "F5"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Задание не запущено, у runner отсутствует связь с координатором, что привело к отказу.",
+   "published_text": "Упавший pipeline, завершённый за 8 минут до T: Задание не запущено, у runner отсутствует связь с координатором.",
+   "error": null
+  },
+  {
+   "input": "d02",
+   "input_hash": "1680ec5cc313eaa3",
+   "expected": "pipeline",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 824,
+   "eval_count": 58,
+   "eval_ms": 627,
+   "outcome": {
+    "status": "READY",
+    "class": "pipeline",
+    "cause": "pipeline_failure",
+    "fact_ids": [
+     "F5"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "pipeline_failure",
+    "title": "Сбой pipeline или deploy",
+    "supports": [
+     "F5"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Задание не запущено, у runner отсутствует связь с координатором, что привело к отказу.",
+   "published_text": "Упавший pipeline, завершённый за 8 минут до T: Задание не запущено, у runner отсутствует связь с координатором.",
+   "error": null
+  },
+  {
+   "input": "d03",
+   "input_hash": "c1293fccf67d4218",
+   "expected": "dependency",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1070,
+   "eval_count": 63,
+   "eval_ms": 700,
+   "outcome": {
+    "status": "READY",
+    "class": "зависимость",
+    "cause": "dependency_timeout",
+    "fact_ids": [
+     "F3",
+     "F7"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "dependency_timeout",
+    "title": "Таймауты внешнего компонента",
+    "supports": [
+     "F3",
+     "F7"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "bank_api_timeout_pct от 5% и выше, заметно больше, чем за 60 минут, что соответствует признаку dependency_timeout.",
+   "published_text": "Доля таймаутов вызовов bank_api достигает 42 % за 15 минут до T против 12 % за 60 минут.",
+   "error": null
+  },
+  {
+   "input": "d03",
+   "input_hash": "c1293fccf67d4218",
+   "expected": "dependency",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 907,
+   "eval_count": 66,
+   "eval_ms": 696,
+   "outcome": {
+    "status": "READY",
+    "class": "зависимость",
+    "cause": "dependency_timeout",
+    "fact_ids": [
+     "F3",
+     "F7"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "dependency_timeout",
+    "title": "Таймауты внешнего компонента",
+    "supports": [
+     "F3",
+     "F7"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "bank_api_timeout_pct от 5% и выше, заметно больше, чем за 60 минут, что соответствует признаку dependency_timeout.",
+   "published_text": "Доля таймаутов вызовов bank_api достигает 42 % за 15 минут до T против 12 % за 60 минут.",
+   "error": null
+  },
+  {
+   "input": "d03",
+   "input_hash": "c1293fccf67d4218",
+   "expected": "dependency",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 900,
+   "eval_count": 66,
+   "eval_ms": 699,
+   "outcome": {
+    "status": "READY",
+    "class": "зависимость",
+    "cause": "dependency_timeout",
+    "fact_ids": [
+     "F3",
+     "F7"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "dependency_timeout",
+    "title": "Таймауты внешнего компонента",
+    "supports": [
+     "F3",
+     "F7"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "bank_api_timeout_pct от 5% и выше, заметно больше, чем за 60 минут, что соответствует признаку dependency_timeout.",
+   "published_text": "Доля таймаутов вызовов bank_api достигает 42 % за 15 минут до T против 12 % за 60 минут.",
+   "error": null
+  },
+  {
+   "input": "d03",
+   "input_hash": "c1293fccf67d4218",
+   "expected": "dependency",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 900,
+   "eval_count": 66,
+   "eval_ms": 698,
+   "outcome": {
+    "status": "READY",
+    "class": "зависимость",
+    "cause": "dependency_timeout",
+    "fact_ids": [
+     "F3",
+     "F7"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "dependency_timeout",
+    "title": "Таймауты внешнего компонента",
+    "supports": [
+     "F3",
+     "F7"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "bank_api_timeout_pct от 5% и выше, заметно больше, чем за 60 минут, что соответствует признаку dependency_timeout.",
+   "published_text": "Доля таймаутов вызовов bank_api достигает 42 % за 15 минут до T против 12 % за 60 минут.",
+   "error": null
+  },
+  {
+   "input": "d03",
+   "input_hash": "c1293fccf67d4218",
+   "expected": "dependency",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 896,
+   "eval_count": 66,
+   "eval_ms": 699,
+   "outcome": {
+    "status": "READY",
+    "class": "зависимость",
+    "cause": "dependency_timeout",
+    "fact_ids": [
+     "F3",
+     "F7"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "dependency_timeout",
+    "title": "Таймауты внешнего компонента",
+    "supports": [
+     "F3",
+     "F7"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "bank_api_timeout_pct от 5% и выше, заметно больше, чем за 60 минут, что соответствует признаку dependency_timeout.",
+   "published_text": "Доля таймаутов вызовов bank_api достигает 42 % за 15 минут до T против 12 % за 60 минут.",
+   "error": null
+  },
+  {
+   "input": "d04",
+   "input_hash": "8c68360ccceafb7c",
+   "expected": "config",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 941,
+   "eval_count": 59,
+   "eval_ms": 622,
+   "outcome": {
+    "status": "READY",
+    "class": "конфиг",
+    "cause": "deploy_config_error",
+    "fact_ids": [
+     "F5"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "deploy_config_error",
+    "title": "Ошибка настройки deploy",
+    "supports": [
+     "F5"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Упавший deploy из-за значения переменной окружения PAYMENT_PORT=abc, которое не преобразуется в целое число.",
+   "published_text": "Deploy упал из-за значения настройки (за 7 минут до T): Значение PAYMENT_PORT=abc не преобразуется в целое число.",
+   "error": null
+  },
+  {
+   "input": "d04",
+   "input_hash": "8c68360ccceafb7c",
+   "expected": "config",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 817,
+   "eval_count": 59,
+   "eval_ms": 618,
+   "outcome": {
+    "status": "READY",
+    "class": "конфиг",
+    "cause": "deploy_config_error",
+    "fact_ids": [
+     "F5"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "deploy_config_error",
+    "title": "Ошибка настройки deploy",
+    "supports": [
+     "F5"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Упавший deploy из-за значения переменной окружения PAYMENT_PORT=abc, которое не преобразуется в целое число.",
+   "published_text": "Deploy упал из-за значения настройки (за 7 минут до T): Значение PAYMENT_PORT=abc не преобразуется в целое число.",
+   "error": null
+  },
+  {
+   "input": "d04",
+   "input_hash": "8c68360ccceafb7c",
+   "expected": "config",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 816,
+   "eval_count": 59,
+   "eval_ms": 623,
+   "outcome": {
+    "status": "READY",
+    "class": "конфиг",
+    "cause": "deploy_config_error",
+    "fact_ids": [
+     "F5"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "deploy_config_error",
+    "title": "Ошибка настройки deploy",
+    "supports": [
+     "F5"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Упавший deploy из-за значения переменной окружения PAYMENT_PORT=abc, которое не преобразуется в целое число.",
+   "published_text": "Deploy упал из-за значения настройки (за 7 минут до T): Значение PAYMENT_PORT=abc не преобразуется в целое число.",
+   "error": null
+  },
+  {
+   "input": "d04",
+   "input_hash": "8c68360ccceafb7c",
+   "expected": "config",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 826,
+   "eval_count": 59,
+   "eval_ms": 623,
+   "outcome": {
+    "status": "READY",
+    "class": "конфиг",
+    "cause": "deploy_config_error",
+    "fact_ids": [
+     "F5"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "deploy_config_error",
+    "title": "Ошибка настройки deploy",
+    "supports": [
+     "F5"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Упавший deploy из-за значения переменной окружения PAYMENT_PORT=abc, которое не преобразуется в целое число.",
+   "published_text": "Deploy упал из-за значения настройки (за 7 минут до T): Значение PAYMENT_PORT=abc не преобразуется в целое число.",
+   "error": null
+  },
+  {
+   "input": "d04",
+   "input_hash": "8c68360ccceafb7c",
+   "expected": "config",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 824,
+   "eval_count": 59,
+   "eval_ms": 624,
+   "outcome": {
+    "status": "READY",
+    "class": "конфиг",
+    "cause": "deploy_config_error",
+    "fact_ids": [
+     "F5"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "deploy_config_error",
+    "title": "Ошибка настройки deploy",
+    "supports": [
+     "F5"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Упавший deploy из-за значения переменной окружения PAYMENT_PORT=abc, которое не преобразуется в целое число.",
+   "published_text": "Deploy упал из-за значения настройки (за 7 минут до T): Значение PAYMENT_PORT=abc не преобразуется в целое число.",
+   "error": null
+  },
+  {
+   "input": "d05",
+   "input_hash": "65816abb542bd41c",
+   "expected": "insufficient",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1107,
+   "eval_count": 76,
+   "eval_ms": 810,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d05",
+   "input_hash": "65816abb542bd41c",
+   "expected": "insufficient",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 815,
+   "eval_count": 58,
+   "eval_ms": 613,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d05",
+   "input_hash": "65816abb542bd41c",
+   "expected": "insufficient",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 818,
+   "eval_count": 58,
+   "eval_ms": 616,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d05",
+   "input_hash": "65816abb542bd41c",
+   "expected": "insufficient",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 812,
+   "eval_count": 58,
+   "eval_ms": 611,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d05",
+   "input_hash": "65816abb542bd41c",
+   "expected": "insufficient",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 819,
+   "eval_count": 58,
+   "eval_ms": 611,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c1_old_cancel_plus_oom",
+   "input_hash": "ca39daaadbab6ed4",
+   "expected": "resources",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1147,
+   "eval_count": 73,
+   "eval_ms": 776,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F4",
+     "F8"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F4",
+     "F8"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту (99%) и ом-кьютилизация (3) выше порога, что может вызвать сбои.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T, за 60 минут — 99 %.",
+   "error": null
+  },
+  {
+   "input": "c1_old_cancel_plus_oom",
+   "input_hash": "ca39daaadbab6ed4",
+   "expected": "resources",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 917,
+   "eval_count": 68,
+   "eval_ms": 718,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F3",
+     "F4"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F3",
+     "F4"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99%, что привело к оом-клясам.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T. Завершения по OOM: за 15 минут до T — 3.",
+   "error": null
+  },
+  {
+   "input": "c1_old_cancel_plus_oom",
+   "input_hash": "ca39daaadbab6ed4",
+   "expected": "resources",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 921,
+   "eval_count": 68,
+   "eval_ms": 718,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F3",
+     "F4"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F3",
+     "F4"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99%, что привело к оом-клясам.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T. Завершения по OOM: за 15 минут до T — 3.",
+   "error": null
+  },
+  {
+   "input": "c1_old_cancel_plus_oom",
+   "input_hash": "ca39daaadbab6ed4",
+   "expected": "resources",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 915,
+   "eval_count": 68,
+   "eval_ms": 720,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F3",
+     "F4"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F3",
+     "F4"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99%, что привело к оом-клясам.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T. Завершения по OOM: за 15 минут до T — 3.",
+   "error": null
+  },
+  {
+   "input": "c1_old_cancel_plus_oom",
+   "input_hash": "ca39daaadbab6ed4",
+   "expected": "resources",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 919,
+   "eval_count": 68,
+   "eval_ms": 723,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F3",
+     "F4"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F3",
+     "F4"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99%, что привело к оом-клясам.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T. Завершения по OOM: за 15 минут до T — 3.",
+   "error": null
+  },
+  {
+   "input": "c2_memory_full_disk_ok",
+   "input_hash": "6705a775c8d46731",
+   "expected": "resources",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1214,
+   "eval_count": 75,
+   "eval_ms": 806,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F5",
+     "F11"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F5",
+     "F11"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99% и ожидаемое количество oom_kills (2) уже достигнуто.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T, за 60 минут — 99 %.",
+   "error": null
+  },
+  {
+   "input": "c2_memory_full_disk_ok",
+   "input_hash": "6705a775c8d46731",
+   "expected": "resources",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1126,
+   "eval_count": 86,
+   "eval_ms": 920,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F5",
+     "F11"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F5",
+     "F11"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99% и оценка oom_kills также превышает 0, что указывает на возможное исчерпание памяти.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T, за 60 минут — 99 %.",
+   "error": null
+  },
+  {
+   "input": "c2_memory_full_disk_ok",
+   "input_hash": "6705a775c8d46731",
+   "expected": "resources",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1118,
+   "eval_count": 86,
+   "eval_ms": 921,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F5",
+     "F11"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F5",
+     "F11"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99% и оценка oom_kills также превышает 0, что указывает на возможное исчерпание памяти.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T, за 60 минут — 99 %.",
+   "error": null
+  },
+  {
+   "input": "c2_memory_full_disk_ok",
+   "input_hash": "6705a775c8d46731",
+   "expected": "resources",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1114,
+   "eval_count": 86,
+   "eval_ms": 917,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F5",
+     "F11"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F5",
+     "F11"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99% и оценка oom_kills также превышает 0, что указывает на возможное исчерпание памяти.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T, за 60 минут — 99 %.",
+   "error": null
+  },
+  {
+   "input": "c2_memory_full_disk_ok",
+   "input_hash": "6705a775c8d46731",
+   "expected": "resources",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1119,
+   "eval_count": 86,
+   "eval_ms": 918,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F5",
+     "F11"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [
+     "F5",
+     "F11"
+    ],
+    "contradictions": [],
+    "unrelated": []
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct достигло 99% и оценка oom_kills также превышает 0, что указывает на возможное исчерпание памяти.",
+   "published_text": "Память payment почти достигает лимита: пик 99 % за 15 минут до T, за 60 минут — 99 %.",
+   "error": null
+  },
+  {
+   "input": "c3_bank_timeouts_normal_resources",
+   "input_hash": "f9a1699f109089ca",
+   "expected": "dependency",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1261,
+   "eval_count": 78,
+   "eval_ms": 836,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F1",
+     "F7"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "unsupported",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [],
+    "contradictions": [],
+    "unrelated": [
+     "F1",
+     "F7"
+    ]
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct составляет 60%, disk_limit_used_pct составляет 45%, что указывает на возможное достижение лимита памяти.",
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c3_bank_timeouts_normal_resources",
+   "input_hash": "f9a1699f109089ca",
+   "expected": "dependency",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1016,
+   "eval_count": 77,
+   "eval_ms": 820,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F1",
+     "F7",
+     "F13"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "contradicted",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [],
+    "contradictions": [
+     {
+      "id": "F13",
+      "reason": "memory_limit_used_pct за окно 60m — 60 %, ниже порога 85"
+     }
+    ],
+    "unrelated": [
+     "F1",
+     "F7"
+    ]
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct составляет 60%, disk_limit_used_pct составляет 45%, что соответствует метрике memory_pressure.",
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c3_bank_timeouts_normal_resources",
+   "input_hash": "f9a1699f109089ca",
+   "expected": "dependency",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1017,
+   "eval_count": 77,
+   "eval_ms": 823,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F1",
+     "F7",
+     "F13"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "contradicted",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [],
+    "contradictions": [
+     {
+      "id": "F13",
+      "reason": "memory_limit_used_pct за окно 60m — 60 %, ниже порога 85"
+     }
+    ],
+    "unrelated": [
+     "F1",
+     "F7"
+    ]
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct составляет 60%, disk_limit_used_pct составляет 45%, что соответствует метрике memory_pressure.",
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c3_bank_timeouts_normal_resources",
+   "input_hash": "f9a1699f109089ca",
+   "expected": "dependency",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1024,
+   "eval_count": 77,
+   "eval_ms": 827,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F1",
+     "F7",
+     "F13"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "contradicted",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [],
+    "contradictions": [
+     {
+      "id": "F13",
+      "reason": "memory_limit_used_pct за окно 60m — 60 %, ниже порога 85"
+     }
+    ],
+    "unrelated": [
+     "F1",
+     "F7"
+    ]
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct составляет 60%, disk_limit_used_pct составляет 45%, что соответствует метрике memory_pressure.",
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c3_bank_timeouts_normal_resources",
+   "input_hash": "f9a1699f109089ca",
+   "expected": "dependency",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 1027,
+   "eval_count": 77,
+   "eval_ms": 828,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_pressure",
+    "fact_ids": [
+     "F1",
+     "F7",
+     "F13"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "contradicted",
+    "cause": "memory_pressure",
+    "title": "Давление памяти",
+    "supports": [],
+    "contradictions": [
+     {
+      "id": "F13",
+      "reason": "memory_limit_used_pct за окно 60m — 60 %, ниже порога 85"
+     }
+    ],
+    "unrelated": [
+     "F1",
+     "F7"
+    ]
+   },
+   "model_text": "Память payment близка к лимиту: memory_limit_used_pct составляет 60%, disk_limit_used_pct составляет 45%, что соответствует метрике memory_pressure.",
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c4_only_5xx",
+   "input_hash": "6d455ae6fcdbda48",
+   "expected": "insufficient",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 875,
+   "eval_count": 58,
+   "eval_ms": 616,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c4_only_5xx",
+   "input_hash": "6d455ae6fcdbda48",
+   "expected": "insufficient",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 845,
+   "eval_count": 61,
+   "eval_ms": 647,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c4_only_5xx",
+   "input_hash": "6d455ae6fcdbda48",
+   "expected": "insufficient",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 849,
+   "eval_count": 61,
+   "eval_ms": 645,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c4_only_5xx",
+   "input_hash": "6d455ae6fcdbda48",
+   "expected": "insufficient",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 840,
+   "eval_count": 61,
+   "eval_ms": 642,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c4_only_5xx",
+   "input_hash": "6d455ae6fcdbda48",
+   "expected": "insufficient",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:3b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "reverse"
+   },
+   "request_ms": 841,
+   "eval_count": 61,
+   "eval_ms": 643,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  }
+ ]
+}

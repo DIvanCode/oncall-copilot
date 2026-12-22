@@ -86,7 +86,7 @@ SCENARIOS = {
     "memory": dict(BASELINE,
                    five_xx=0.13, latency=LATENCY_1250, mean_latency=0.60,
                    bank_timeout=(0.005, 0.01, 0.0),
-                   oom={"ramp_to": 3.0, "ramp_s": 600.0, "every_s": 600.0},
+                   oom={"events_s": (120.0, 150.0, 180.0), "every_s": 600.0},
                    cpu=(25.0, 30.0, 1.0), mem=(65.0, 99.0, 600.0),
                    disk=(45.0, 45.0, 1.0), deploy_ok=1),
     "cpu": dict(BASELINE,
@@ -187,14 +187,19 @@ def bank_timeout_total(t, onset, spec):
 
 
 def oom_total(t, onset, spec):
-    """Closed-form OOM kill counter: +ramp_to within ramp_s after onset,
-    then +1 every every_s (continuous, strictly increasing)."""
+    """OOM kill counter as discrete events: it steps by one at the moments listed in
+    spec["events_s"] (seconds after the fault onset), then by one every every_s.
+    Between events the counter stays flat, so an increase() over a window is an estimate
+    of how many events fell into it, not a continuous quantity."""
     if spec is None or t <= onset:
         return 0.0
     dt = t - onset
-    in_ramp = min(dt, spec["ramp_s"])
-    return spec["ramp_to"] * in_ramp / spec["ramp_s"] \
-        + max(0.0, dt - spec["ramp_s"]) / spec["every_s"]
+    events = spec.get("events_s", ())
+    count = sum(1 for offset in events if dt >= offset)
+    every = spec.get("every_s")
+    if every and events and dt > events[-1]:
+        count += int((dt - events[-1]) // every)
+    return float(count)
 
 
 HEADER_LINES = (

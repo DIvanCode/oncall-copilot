@@ -155,12 +155,14 @@ class ModelMock:
 
     def __init__(self) -> None:
         self.requests: list[httpx.Request] = []
+        # d01 в базе: F3 и F7 — завершения по OOM, F4 и F8 — память за 15 и 60 минут.
         self.reply = json.dumps(
             {
                 "status": "ready",
                 "class": "resources",
+                "cause": "memory_pressure",
                 "text": "Контейнер payment, вероятно, достиг лимита памяти.",
-                "fact_ids": ["F1", "F2"],
+                "fact_ids": ["F3", "F4"],
             }
         )
         self.fail: str | None = None

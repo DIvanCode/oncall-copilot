@@ -19,6 +19,7 @@ from .context import AppContext
 from .db import from_db, to_db, utcnow
 from .facts import FactDraft, build_fact_drafts, source_notes
 from .llm import prompt as model_prompt
+from .llm.grounding import SUPPORTED, Grounding, check as check_grounding
 from .llm.ollama import ModelError, chat
 from .llm.validate import Outcome, evaluate
 from .models import Analysis, Fact, Hypothesis, SourceStatus
@@ -85,7 +86,30 @@ async def process_analysis(ctx: AppContext, analysis_id: int) -> None:
         error = str(exc)
 
     outcome = evaluate(raw, {draft.key for draft in drafts}, error)
-    await publish(ctx, analysis_id, outcome, raw=raw, version=version, params=params)
+    model_answer: dict | None = None
+    grounding: Grounding | None = None
+    if outcome.status == STATUS_READY:
+        # Исходный ответ модели сохраняется как есть; оценка точности идёт по его классу.
+        model_answer = {
+            "class": outcome.hypothesis_class,
+            "cause": outcome.cause,
+            "text": outcome.text,
+            "fact_ids": outcome.fact_ids,
+        }
+        # Обоснование проверяется по фактам этого анализа, без повторного обращения к модели.
+        grounding = check_grounding(outcome.cause, outcome.fact_ids, {draft.key: draft for draft in drafts}, reference)
+        if grounding.status == SUPPORTED:
+            # Публикуется класс модели и текст, собранный из фактов, прошедших проверку.
+            outcome = Outcome(STATUS_READY, outcome.hypothesis_class, grounding.text, grounding.supports, outcome.cause)
+        else:
+            outcome = Outcome(
+                STATUS_ERROR,
+                explanation="Объяснение модели не подтверждается фактами: " + grounding.summary(),
+            )
+    await publish(
+        ctx, analysis_id, outcome, raw=raw, version=version, params=params,
+        model_answer=model_answer, grounding=grounding,
+    )
 
 
 def _fact_rows(analysis_id: int, drafts: Iterable[FactDraft]) -> list[Fact]:
@@ -106,6 +130,9 @@ def _fact_rows(analysis_id: int, drafts: Iterable[FactDraft]) -> list[Fact]:
             kind=draft.kind,
             status=draft.status,
             detail=draft.detail,
+            event_created_at=to_db(draft.created_at) if draft.created_at else None,
+            event_finished_at=to_db(draft.finished_at) if draft.finished_at else None,
+            estimate=draft.estimate,
         )
         for draft in drafts
     ]
@@ -119,8 +146,13 @@ async def publish(
     raw: str | None,
     version: str | None,
     params: dict | None,
+    model_answer: dict | None = None,
+    grounding: Grounding | None = None,
 ) -> None:
-    """Публикует итог: статус, пояснение, при READY — гипотезу со ссылками на факты этого анализа."""
+    """Публикует итог: статус, пояснение, при READY — гипотезу со ссылками на факты этого анализа.
+
+    Исходный ответ модели и результат проверки обоснования сохраняются рядом, отдельно от гипотезы.
+    """
     now = utcnow()
     async with ctx.sessions() as session, session.begin():
         analysis = await session.get(Analysis, analysis_id)
@@ -136,6 +168,12 @@ async def publish(
         analysis.next_step = outcome.next_step
         analysis.locked_by = None
         analysis.locked_at = None
+        if model_answer is not None:
+            analysis.model_class = model_answer["class"]
+            analysis.model_cause = model_answer["cause"]
+            analysis.model_text = model_answer["text"]
+            analysis.model_fact_ids = model_answer["fact_ids"]
+        analysis.grounding = grounding.as_dict() if grounding is not None else None
 
         if outcome.status == STATUS_READY:
             facts = (await session.execute(select(Fact).where(Fact.analysis_id == analysis_id))).scalars().all()
@@ -145,6 +183,8 @@ async def publish(
                     analysis_id=analysis_id,
                     hypothesis_class=outcome.hypothesis_class,
                     text=outcome.text,
+                    cause=outcome.cause,
+                    text_source="facts",
                     facts=[by_key[key] for key in outcome.fact_ids],
                 )
             )

@@ -63,19 +63,19 @@ async def gitlab_live(settings: Settings, reference: datetime) -> SourceResult:
             result.notes.append(f"Не получены deploy: {describe_http_error(deployments, timeout)}")
             deployments = []
 
-        in_window = [p for p in pipelines if isinstance(p, dict) and _in_window(p.get("created_at"), since, reference)]
+        in_window = _spans(pipelines, since, reference)
         # Задания и логи запрашиваются только у завершившихся до T упавших pipeline: сведения
         # о завершении после startsAt не должны попадать в анализ более раннего инцидента.
-        failed = [p for p in in_window if _finished_before(p, reference) and p.get("status") in _FAILED][
+        failed = [(p, c, f) for p, c, f in in_window if f is not None and p.get("status") in _FAILED][
             :MAX_FAILED_PIPELINES
         ]
         jobs_lists = await asyncio.gather(
-            *(_get_json(client, f"{root}/pipelines/{p['id']}/jobs", {"per_page": 100}) for p in failed),
+            *(_get_json(client, f"{root}/pipelines/{p['id']}/jobs", {"per_page": 100}) for p, _, _ in failed),
             return_exceptions=True,
         )
 
         jobs_by_pipeline = {}
-        for pipeline, jobs in zip(failed, jobs_lists):
+        for (pipeline, _, _), jobs in zip(failed, jobs_lists):
             if isinstance(jobs, Exception):
                 result.notes.append(f"Задания pipeline #{pipeline['id']} не получены: {describe_http_error(jobs, timeout)}")
             else:
@@ -84,7 +84,7 @@ async def gitlab_live(settings: Settings, reference: datetime) -> SourceResult:
 
         failed_jobs = [
             (pipeline["id"], job)
-            for pipeline in failed
+            for pipeline, _, _ in failed
             for job in jobs_by_pipeline.get(pipeline["id"], [])
             if job.get("status") in _FAILED
         ][: MAX_FAILED_PIPELINES * MAX_FAILED_JOBS]
@@ -99,39 +99,57 @@ async def gitlab_live(settings: Settings, reference: datetime) -> SourceResult:
             else:
                 traces_by_job[job["id"]] = trace
 
-    for pipeline in in_window:
-        finished = _finished_before(pipeline, reference)
+    for pipeline, created, finished in in_window:
         result.events.append(
             GitLabEvent(
                 kind="pipeline",
                 status=str(pipeline.get("status") or "") if finished else IN_PROGRESS,
-                at=parse_iso(pipeline["created_at"]),
+                at=finished or created,
                 detail=_pipeline_text(pipeline, jobs_by_pipeline.get(pipeline["id"], []), traces_by_job, finished),
                 ref=pipeline.get("web_url"),
+                created_at=created,
+                finished_at=finished,
             )
         )
-    for deployment in deployments:
-        if isinstance(deployment, dict) and _in_window(deployment.get("created_at"), since, reference):
-            result.events.append(_deployment_event(deployment, _finished_before(deployment, reference)))
+    for deployment, created, finished in _spans(deployments, since, reference):
+        result.events.append(_deployment_event(deployment, created, finished))
     return result
 
 
-def _in_window(raw: object, since: datetime, until: datetime) -> bool:
-    moment = parse_iso(raw)
-    return moment is not None and since <= moment <= until
+def _spans(items: list, since: datetime, reference: datetime) -> list[tuple[dict, datetime, datetime | None]]:
+    """События часа с моментами создания и завершения.
+
+    Событие входит, если в [T−60 минут, T] попало хотя бы время создания: сборка, начатая раньше,
+    но завершившаяся незадолго до T, относится к инциденту.
+    """
+    spans = []
+    for item in items:
+        created = parse_iso(item.get("created_at")) if isinstance(item, dict) else None
+        if created is None:
+            continue
+        finished = _finished_at(item, reference)
+        moment = finished or created
+        if since <= moment <= reference or since <= created <= reference:
+            spans.append((item, created, finished))
+    return spans
 
 
-def _finished_before(item: dict, reference: datetime) -> bool:
-    """Событие успело завершиться до T; без времени завершения считается незавершённым."""
-    finished = parse_iso(item.get("updated_at") or item.get("finished_at"))
-    return finished is not None and finished <= reference
+def _finished_at(item: dict, reference: datetime) -> datetime | None:
+    """Время завершения, если событие успело завершиться до T; иначе None.
+
+    При обоих полях ориентируемся на finished_at: updated_at меняется и без завершения.
+    """
+    finished = parse_iso(item.get("finished_at") or item.get("updated_at"))
+    return finished if finished is not None and finished <= reference else None
 
 
-def _pipeline_text(pipeline: dict, jobs: list[dict], traces: dict, finished: bool) -> str:
+def _pipeline_text(pipeline: dict, jobs: list[dict], traces: dict, finished: datetime | None) -> str:
     ref = _clean(pipeline.get("ref")) or "без ветки"
     status = (_clean(pipeline.get("status")) or "статус неизвестен") if finished else IN_PROGRESS
     parts = [f"pipeline #{pipeline.get('id')} ({ref}): {status}"]
-    if pipeline.get("yaml_errors"):
+    # Ошибки .gitlab-ci.yml показываем только у завершённого события: для незавершённого неизвестно,
+    # были ли они доступны на момент T.
+    if finished and pipeline.get("yaml_errors"):
         parts.append(f"ошибка .gitlab-ci.yml: {_clean(pipeline['yaml_errors'], TRACE_CHARS)}")
     for job in [j for j in jobs if j.get("status") in _FAILED][:MAX_FAILED_JOBS]:
         part = f"задание {_clean(job.get('name')) or job.get('id')}: {_clean(job.get('status'))}"
@@ -144,12 +162,12 @@ def _pipeline_text(pipeline: dict, jobs: list[dict], traces: dict, finished: boo
     return "; ".join(parts)
 
 
-def _deployment_event(deployment: dict, finished: bool) -> GitLabEvent:
+def _deployment_event(deployment: dict, created: datetime, finished: datetime | None) -> GitLabEvent:
     environment = deployment.get("environment") or {}
     deployable = deployment.get("deployable") or {}
     name = _clean(environment.get("name")) or "неизвестно"
     if not finished:
-        return GitLabEvent(kind="deploy", status=IN_PROGRESS, at=parse_iso(deployment["created_at"]),
+        return GitLabEvent(kind="deploy", status=IN_PROGRESS, at=created, created_at=created,
                            detail=f"deploy в окружение {name}: {IN_PROGRESS}")
     status = _clean(deployment.get("status")) or "статус неизвестен"
     text = f"deploy в окружение {name}: {status}"
@@ -158,7 +176,7 @@ def _deployment_event(deployment: dict, finished: bool) -> GitLabEvent:
         if deployable.get("failure_reason"):
             text += f", {_clean(deployable['failure_reason'])}"
         text += ")"
-    return GitLabEvent(kind="deploy", status=status, at=parse_iso(deployment["created_at"]), detail=text)
+    return GitLabEvent(kind="deploy", status=status, at=finished, created_at=created, finished_at=finished, detail=text)
 
 
 def _error_lines(trace: str | None) -> list[str]:

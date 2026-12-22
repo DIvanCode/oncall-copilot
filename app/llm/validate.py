@@ -4,15 +4,19 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from ..config import CLASS_CODES, HYPOTHESIS_CLASSES, STATUS_ERROR, STATUS_INSUFFICIENT, STATUS_READY
+from ..config import CLASS_CODES, STATUS_ERROR, STATUS_INSUFFICIENT, STATUS_READY
+from .causes import CAUSES
 
 
 @dataclass(slots=True)
 class Outcome:
     status: str
     hypothesis_class: str | None = None
+    # Текст модели в том виде, как она его написала. Публикуемый текст собирается из фактов (grounding).
     text: str | None = None
     fact_ids: list[str] = field(default_factory=list)
+    # Причина, названная моделью (код из causes.CAUSES); класс должен ей соответствовать.
+    cause: str | None = None
     # Пояснение исхода для INSUFFICIENT и ERROR; пробел и следующий шаг — для INSUFFICIENT.
     explanation: str | None = None
     missing: str | None = None
@@ -53,12 +57,11 @@ def _text(value: object) -> str | None:
 
 
 def _ready(data: dict, fact_keys: set[str]) -> Outcome:
-    # Класс должен быть одним из четырёх кодов; русское написание класса тоже принимается.
-    answer = _text(data.get("class"))
-    answer = answer.casefold() if answer else ""
-    hypothesis_class = CLASS_CODES.get(answer) or (answer if answer in HYPOTHESIS_CLASSES else None)
-    if hypothesis_class is None:
-        return _invalid(f"неизвестный класс причины «{answer[:40] or 'пусто'}»")
+    # Класс определяется причиной, которую назвала модель; так класс и причина не расходятся.
+    cause = _text(data.get("cause"))
+    if cause is None or cause not in CAUSES:
+        return _invalid(f"неизвестная причина «{(cause or 'пусто')[:40]}»")
+    hypothesis_class = CAUSES[cause].hypothesis_class
 
     text = _text(data.get("text"))
     if text is None:
@@ -74,8 +77,14 @@ def _ready(data: dict, fact_keys: set[str]) -> Outcome:
     if unknown:
         return _invalid("ссылки на факты, которых нет в анализе: " + ", ".join(unknown[:5]))
 
-    ordered = list(dict.fromkeys(ids))
-    return Outcome(STATUS_READY, hypothesis_class, text, ordered)
+    declared = data.get("class")
+    if declared is not None:  # модель назвала класс вдобавок к причине — он обязан совпасть
+        answer = (_text(declared) or "").casefold()
+        answer = CLASS_CODES.get(answer) or answer
+        if answer != hypothesis_class:
+            return _invalid(f"класс «{answer[:40]}» не соответствует причине «{cause}»")
+
+    return Outcome(STATUS_READY, hypothesis_class, text, list(dict.fromkeys(ids)), cause)
 
 
 def _insufficient(data: dict) -> Outcome:

@@ -340,3 +340,46 @@ def test_fact_wording():
     assert metric_text("oom_kills", 3, "15m") == "Число завершений по OOM за 15 минут — 3"
     assert metric_text("memory_limit_used_pct", 99, "60m") == "Пик использования лимита памяти за 60 минут — 99 %"
     assert METRIC_META["oom_kills"][1] == ""
+
+
+async def test_long_pipeline_finished_shortly_before_T_counts_by_finish():
+    """Pipeline создан 40 минут назад и завершился за 2 минуты до T: свежесть — по завершению."""
+    now = datetime.now(timezone.utc)
+    created = iso(now - timedelta(minutes=40))
+    finished = iso(now - timedelta(minutes=2))
+    install_gitlab(GitLabStub(
+        pipelines=[{"id": 7, "status": "failed", "ref": "main", "created_at": created, "updated_at": finished,
+                    "finished_at": finished, "web_url": "http://gitlab.test/p/7", "yaml_errors": None}],
+        jobs={7: [{"id": 70, "name": "build", "status": "failed", "failure_reason": "runner_system_failure"}]},
+    ))
+    result = await gitlab.gitlab_live(make_settings(), now)
+
+    event, = result.events
+    assert event.status == "failed" and event.finished_at is not None
+    assert round((now - event.finished_at).total_seconds() / 60) == 2 and round((now - event.created_at).total_seconds() / 60) == 40
+    drafts = build_fact_drafts([result], now)
+    assert drafts[0].time_label == "T−2м" and "создан T−40м" in drafts[0].text, "время завершения и создания различаются"
+
+
+async def test_finished_at_wins_over_updated_at():
+    now = datetime.now(timezone.utc)
+    # updated_at раньше T, а finished_at позже: событие на момент T ещё не завершено.
+    install_gitlab(GitLabStub(
+        pipelines=[{"id": 7, "status": "failed", "ref": "main", "created_at": iso(now - timedelta(minutes=5)),
+                    "updated_at": iso(now - timedelta(minutes=1)), "finished_at": iso(now + timedelta(minutes=3)),
+                    "yaml_errors": "bad yaml"}],
+    ))
+    event, = (await gitlab.gitlab_live(make_settings(), now)).events
+    assert event.status == gitlab.IN_PROGRESS and event.finished_at is None
+    assert "bad yaml" not in event.detail, "ошибки .gitlab-ci.yml незавершённого события не показываются"
+
+
+async def test_unfinished_event_hides_yaml_errors():
+    now = datetime.now(timezone.utc)
+    created = iso(now - timedelta(minutes=10))
+    install_gitlab(GitLabStub(
+        pipelines=[{"id": 7, "status": "failed", "ref": "main", "created_at": created, "updated_at": iso(now + timedelta(minutes=1)),
+                    "yaml_errors": "bad yaml"}],
+    ))
+    event, = (await gitlab.gitlab_live(make_settings(), now)).events
+    assert event.status == gitlab.IN_PROGRESS and "bad yaml" not in event.detail

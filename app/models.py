@@ -6,6 +6,7 @@ from typing import Any
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     Column,
     DateTime,
     Float,
@@ -79,6 +80,14 @@ class Analysis(Base):
     explanation: Mapped[str | None] = mapped_column(Text)
     missing: Mapped[str | None] = mapped_column(Text)
     next_step: Mapped[str | None] = mapped_column(Text)
+    # Ответ модели в том виде, как она его дала (класс, причина, текст, ссылки), — отдельно от
+    # публикуемой гипотезы. Для оценки точности используется исходный класс модели.
+    model_class: Mapped[str | None] = mapped_column(String(32))
+    model_cause: Mapped[str | None] = mapped_column(String(64))
+    model_text: Mapped[str | None] = mapped_column(Text)
+    model_fact_ids: Mapped[list[str] | None] = mapped_column(JSON)
+    # Проверка обоснования: подтвердили ли процитированные факты названную причину.
+    grounding: Mapped[dict[str, Any] | None] = mapped_column(JSON)
 
     alert: Mapped[Alert] = relationship(back_populates="analysis", lazy="selectin")
     facts: Mapped[list["Fact"]] = relationship(order_by="Fact.id", lazy="selectin")
@@ -111,6 +120,10 @@ class Fact(Base):
     kind: Mapped[str | None] = mapped_column(String(64))
     status: Mapped[str | None] = mapped_column(String(64))
     detail: Mapped[str | None] = mapped_column(Text)
+    # Время создания и завершения события (миграция 0003); оценка, а не точное число (у прироста счётчика).
+    event_created_at: Mapped[datetime | None] = mapped_column(DateTime())
+    event_finished_at: Mapped[datetime | None] = mapped_column(DateTime())
+    estimate: Mapped[bool | None] = mapped_column(Boolean)
 
 
 class SourceStatus(Base):
@@ -137,6 +150,9 @@ class Hypothesis(Base):
     analysis_id: Mapped[int] = mapped_column(ForeignKey("analyses.id"), unique=True, nullable=False)
     hypothesis_class: Mapped[str] = mapped_column(String(32), nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
+    # Причина модели и происхождение текста: "facts" — собран из проверенных значений (миграция 0003).
+    cause: Mapped[str | None] = mapped_column(String(64))
+    text_source: Mapped[str | None] = mapped_column(String(16))
 
     analysis: Mapped[Analysis] = relationship(back_populates="hypothesis")
     facts: Mapped[list[Fact]] = relationship(secondary=hypothesis_facts, lazy="selectin")

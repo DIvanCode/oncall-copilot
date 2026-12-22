@@ -26,6 +26,8 @@ METRIC_META: dict[str, tuple[str, str]] = {
     "memory_limit_used_pct": ("Пик использования лимита памяти", "%"),
     "disk_limit_used_pct": ("Пик использования лимита диска", "%"),
 }
+# Прирост счётчика из Prometheus — оценка с экстраполяцией, а не точное число событий.
+ESTIMATE_TITLES = {"oom_kills": "Оценка прироста завершений по OOM"}
 
 # Метрики-максимумы при неизменном знаменателе (лимите): окно 60 минут содержит окно 15 минут,
 # поэтому его максимум не может быть меньше. Для средних, p95 и долей такого правила нет.
@@ -46,10 +48,16 @@ class FactDraft:
     metric: str | None = None
     value: float | None = None
     unit: str = ""
+    # Окно метрики ("15m" / "60m"); оценка, а не точное число — у прироста счётчика.
+    window: str | None = None
+    estimate: bool = False
     # Для событий GitLab: вид, статус и описание по отдельности — только они уходят в запрос модели.
     kind: str | None = None
     status: str | None = None
     detail: str | None = None
+    # Время создания и завершения события: свежесть сбоя проверяется по завершению.
+    created_at: datetime | None = None
+    finished_at: datetime | None = None
     # Присваивается при сохранении: F1, F2, …
     key: str = ""
     ref: str | None = None
@@ -74,13 +82,32 @@ def moment_label(moment: datetime, reference: datetime) -> str:
     return "T" if minutes == 0 else f"T−{minutes}м"
 
 
-def metric_text(key: str, value: float, window: str) -> str:
+def minutes_before(moment: datetime, reference: datetime) -> int:
+    return max(0, round((reference - moment).total_seconds() / 60))
+
+
+def metric_text(key: str, value: float, window: str, estimate: bool = False) -> str:
     title, unit = METRIC_META.get(key, (key, ""))
+    if estimate:
+        # Оценку не выдаём за точный подсчёт: знак «≈» и слово «оценка» в названии.
+        return f"{ESTIMATE_TITLES.get(key, 'Оценка ' + title.lower())} за {window[:-1]} минут — ≈{format_value(value, unit)}"
     return f"{title} за {window[:-1]} минут — {format_value(value, unit)}"
 
 
+def event_text(event: GitLabEvent, reference: datetime) -> str:
+    """Текст события: момент, к которому оно относится, и отдельно время создания, если оно другое."""
+    label = moment_label(event.at, reference)
+    kind, status = event.kind, event.status
+    if event.finished_at and event.created_at and abs((event.finished_at - event.created_at).total_seconds()) > 60:
+        return f"{kind}: {status} (завершён {label}, создан {moment_label(event.created_at, reference)}) — {event.detail}"
+    return f"{kind}: {status} ({label}) — {event.detail}"
+
+
 def select_events(events: list[GitLabEvent], reference: datetime, limit: int = EVENT_LIMIT) -> list[GitLabEvent]:
-    """События за [T−60 минут, T], самые свежие первыми, суммарно не более пяти."""
+    """События за [T−60 минут, T], самые свежие первыми, суммарно не более пяти.
+
+    Свежесть — по моменту завершения, если оно известно, иначе по времени создания.
+    """
     since = reference - timedelta(seconds=EVENT_WINDOW_SECONDS)
     in_window = [event for event in events if since <= event.at <= reference]
     return sorted(in_window, key=lambda event: event.at, reverse=True)[:limit]
@@ -98,31 +125,35 @@ def build_fact_drafts(results: list[SourceResult], reference: datetime) -> list[
         if result.source == SOURCE_PROMETHEUS:
             for window, seconds in WINDOWS:
                 values = {m.key: m.value for m in result.metrics if m.window == window}
+                estimates = {m.key for m in result.metrics if m.window == window and m.estimate}
                 for key in metric_order(values):
                     drafts.append(
                         FactDraft(
                             source=SOURCE_PROMETHEUS,
                             time_label=window_label(window),
-                            text=metric_text(key, values[key], window),
+                            text=metric_text(key, values[key], window, key in estimates),
                             interval_start=reference - timedelta(seconds=seconds),
                             interval_end=reference,
                             metric=key,
                             value=values[key],
                             unit=METRIC_META.get(key, (key, ""))[1],
+                            window=window,
+                            estimate=key in estimates,
                         )
                     )
         elif result.source == SOURCE_GITLAB:
             for event in select_events(result.events, reference):
-                label = moment_label(event.at, reference)
                 drafts.append(
                     FactDraft(
                         source=SOURCE_GITLAB,
-                        time_label=label,
-                        text=f"{event.kind}: {event.status} ({label}) — {event.detail}",
+                        time_label=moment_label(event.at, reference),
+                        text=event_text(event, reference),
                         observed_at=event.at,
                         kind=event.kind,
                         status=event.status,
                         detail=event.detail,
+                        created_at=event.created_at,
+                        finished_at=event.finished_at,
                         ref=event.ref,
                     )
                 )

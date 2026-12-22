@@ -15,8 +15,8 @@
       "p95_ms": 500,
       "oom_kills": 2,
       "cpu_pct": 28,
-      "memory_limit_used_pct": 97,
-      "disk_limit_used_pct": 40
+      "memory_limit_used_pct": 99,
+      "disk_limit_used_pct": 41
     }
   },
   "gitlab": []
