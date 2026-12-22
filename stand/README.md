@@ -9,7 +9,7 @@ Prometheus, Alertmanager и имитация GitLab API. Сервис `copilot` 
 
 | Файл | Что это |
 |---|---|
-| `docker-compose.yml` | сервисы стенда: `db`, `prometheus`, `alertmanager`, `generator`, `gitlab-mock`, `copilot` (только объявлен) |
+| `docker-compose.yml` | сервисы стенда: `db`, `prometheus`, `alertmanager`, `generator`, `gitlab-mock`, `copilot` |
 | `.env.example` | шаблон настроек, скопируйте в `.env` (не коммитить) |
 | `run.py` | запуск/пересоздание стенда с выбранным сценарием и воспроизводимой историей метрик |
 | `prometheus/prometheus.yml` | конфиг Prometheus (скрейп `generator:8080` каждые 2с) |
@@ -18,7 +18,12 @@ Prometheus, Alertmanager и имитация GitLab API. Сервис `copilot` 
 | `generator/generator.py` | генератор метрик синтетического сервиса `payment` (stdlib) |
 | `gitlab-mock/mock.py` | **имитация** GitLab REST API (не настоящий GitLab, stdlib) |
 
-## Запуск
+## Запуск генератора
+
+Команды ниже управляют источниками данных. Сам сервис Copilot запускайте отдельно
+по [инструкции в корне](../README.md). Для сквозного прогона с автоматическим подбором
+события GitLab используйте `dev/demo.py live`. Сам по себе `run.py` не меняет файл
+`REPLAY_FILE`, который читает Copilot.
 
 ```bash
 cd stand
@@ -39,7 +44,7 @@ Prometheus и загрузки истории, печатает URLs и сост
 - Состояние генератора: http://127.0.0.1:8081/__control/state
 - GitLab-имитация: http://127.0.0.1:8082/api/v4/projects/payment/pipelines
   (заголовок `PRIVATE-TOKEN` обязателен, подойдёт любое непустое значение)
-- Postgres стенда: 127.0.0.1:5433 (oncall/oncall; на 5432 живёт нативный Postgres хоста)
+- Postgres стенда: 127.0.0.1:5433 (oncall/oncall; база oncall)
 
 ## Сценарии
 
@@ -54,11 +59,74 @@ Prometheus и загрузки истории, печатает URLs и сост
 | `helm` | `DeployFailed` | деплой failed: helm-ошибка в логе `deploy-prod` (`payment.port` — строка вместо числа) |
 
 Авария начинается `--onset-min` минут назад (или `FAULT_START_MIN_AGO`), история
-метрик за последний час согласована со сценарием. Сценарий для живых сэмплов
+метрик за последний час согласована со сценарием. Сценарий для новых измерений
 можно переключить без пересоздания: `POST /__control/scenario?name=cpu&onset_min_ago=5`.
 
-## Важно
+## Настройка источников
 
-`gitlab-mock` — это **имитация** GitLab REST API для стенда (минимальные
-эндпоинты `/api/v4/...` с синтетическими данными по сценарию), а не настоящий
-GitLab. Для реального GitLab укажите `GITLAB_URL` на настоящий инстанс в `.env`.
+В Docker Compose используется [stand/.env.example](.env.example). Для запуска приложения
+на хосте предусмотрен [другой шаблон](../.env.example).
+
+| Настройка | В Docker Compose | При запуске приложения на хосте |
+|---|---|---|
+| Prometheus | `live` | `replay` |
+| GitLab | `replay` | `replay` |
+| Ollama | `http://host.docker.internal:11434` | `http://127.0.0.1:11434` |
+| PostgreSQL | `db:5432` | `127.0.0.1:5433` |
+
+Режим `replay` читает пример из `REPLAY_FILE`, `live` обращается к источнику по HTTP,
+`off` отключает источник. В карточке сохраняется режим на момент анализа.
+
+Для обращения к имитации GitLab по HTTP задайте в `stand/.env` непустой тестовый
+`GITLAB_TOKEN` и добавьте `--gitlab live` к команде `python dev/demo.py live`.
+Для подключения учебного GitLab укажите `GITLAB_MODE=live`, `GITLAB_URL`, `GITLAB_PROJECT`
+и токен с правами `read_api`. Храните токен вне Git. Проверка на реальном GitLab ещё не проводилась.
+
+## Дополнительные проверки
+
+Запускайте команды по одной из корня репозитория. Демо-скрипт временно меняет режимы
+источников и перезапускает контейнер приложения для выбранного сценария.
+
+| Команда | Что проверить |
+|---|---|
+| `python dev/demo.py ready` | Карточка с гипотезой на примере d01 |
+| `python dev/demo.py insufficient` | При одном лишь росте 5xx видны пробелы в данных и следующий шаг |
+| `python dev/demo.py error` | При недоступной модели в карточке остаются факты |
+| `python dev/demo.py repeat` | Десять одинаковых уведомлений приводят к одной обработке |
+| `python dev/demo.py source-failure` | При недоступном GitLab сохраняются метрики Prometheus |
+| `python dev/demo.py decision` | Подтверждение и отклонение сохраняются отдельно от ответа модели |
+| `python dev/demo.py restart` | Карточки доступны по прежним адресам после перезапуска |
+
+## API
+
+| Метод и путь | Назначение |
+|---|---|
+| `POST /webhooks/alertmanager` | Приём уведомления. Если подходящий алерт не сохранился, возвращается HTTP 503 |
+| `GET /alerts/{id}` | Карточка для дежурного |
+| `GET /api/alerts` | Последние 50 карточек |
+| `GET /api/alerts/{id}` | Результат анализа в JSON |
+| `POST /api/alerts/{id}/decision` | Поле `decision` со значением `confirmed` или `rejected`. Без опубликованной гипотезы возвращается HTTP 409 |
+| `GET /healthz` | Состояние базы, источников, модели и обработчика |
+
+## Локальная разработка
+
+Для standalone-версии Ollama под Windows переменная `OLLAMA_HOME` задаёт каталог
+с файлом `bin/ollama.exe`. Из корня репозитория выполните
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File dev\ollama.ps1 start
+powershell -NoProfile -ExecutionPolicy Bypass -File dev\ollama.ps1 pull -Model qwen2.5:3b-instruct
+```
+
+Для запуска приложения на хосте настройте `DATABASE_URL` в корневом `.env`,
+установите зависимости из `requirements.txt`, затем выполните `alembic upgrade head`
+и `python -m app`. Освободите порт 8000, если его занимает контейнер Copilot.
+
+Для тестов на PostgreSQL используйте выделенный тестовый сервер и роль с правом
+`CREATEDB`. Укажите адрес подключения в `TEST_DATABASE_URL` и выполните
+`python -m pytest tests -q`. С такой ролью тесты создают и удаляют временную базу.
+
+## Остановка
+
+В каталоге `stand` выполните `docker compose stop`. Карточки сохраняются в томе
+`oncall_pgdata`. Команда `docker compose down -v` удаляет том вместе с данными.

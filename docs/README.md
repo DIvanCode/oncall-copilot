@@ -1,5 +1,9 @@
-# On-call Copilot
+# Документация On-call Copilot
 
-[Описание проекта](description.md)
-
-[Формулировка требований](analysis.md)
+- [Описание проекта и границы MVP](description.md)
+- [Требования, диаграммы и правила приёмки](analysis.md)
+- [Запуск приложения](../README.md)
+- [Стенд, сценарии и API](../stand/README.md)
+- [Выбор причины и проверка обоснования](grounding.md)
+- [Сравнение моделей на отладочных данных](model-comparison.md)
+- [Решения по итогам разработки](progress.md)
