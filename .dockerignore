@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.zcode
+.env
+stand
+tests
+ai stuff
+docs
+control
+evaluation
+README.md

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if refresh %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}
+  <title>{% block title %}On-call Copilot{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">On-call Copilot</a>
+  <span class="modes">Режимы источников: {% for source, mode in modes.items() %}{{ titles.get(source, source) }}=<b>{{ mode }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</span>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<script>
+async function decide(id, result, button) {
+  button.disabled = true;
+  try {
+    const response = await fetch(`/api/alerts/${id}/decision`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({decision: result})
+    });
+    if (response.ok) { location.reload(); return; }
+    const body = await response.json().catch(() => ({}));
+    alert("Решение не сохранено: " + (body.detail || ("HTTP " + response.status)));
+  } catch (error) {
+    alert("Решение не сохранено: " + error);
+  }
+  button.disabled = false;
+}
+</script>
+</body>
+</html>

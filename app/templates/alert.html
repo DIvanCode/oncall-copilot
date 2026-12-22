@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Алерт #{{ card.id }} — On-call Copilot{% endblock %}
+{% block content %}
+<section class="panel head">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">Карточка #{{ card.id }} <span class="muted">· повторных уведомлений: {{ card.alert.repeat_count }}</span></div>
+      <h1>{{ card.alert.alertname }} <span class="muted">/ {{ card.alert.service }}</span></h1>
+      <div class="meta">
+        Начало срабатывания: <b>{{ card.alert.starts_at | dt }}</b>
+        · отсчёт окон T: {{ card.reference_at | dt }}
+        · приём: {{ card.received_at | dt }}
+        {% if card.published_at %} · публикация: {{ card.published_at | dt }}{% endif %}
+      </div>
+      {% if card.alert.labels %}
+      <div class="meta">Атрибуты: {% for key, value in card.alert.labels.items() %}<code>{{ key }}={{ value }}</code> {% endfor %}</div>
+      {% endif %}
+    </div>
+    <div class="status">
+      <span class="badge {{ card.status_kind }}">{{ card.status_label }}</span>
+      <div class="muted num">{{ card.elapsed_ms }} мс от приёма{% if card.published_at %} до публикации{% else %}, анализ идёт{% endif %}</div>
+    </div>
+  </div>
+
+  {% if not card.terminal %}
+  <ol class="steps">
+    {% for step in card.steps %}<li class="{{ step.state }}">{{ step.label }}</li>{% endfor %}
+  </ol>
+  <p class="muted">Анализ идёт без участия человека, страница обновится сама.</p>
+  {% endif %}
+</section>
+
+{% if card.status == "READY" %}
+<section class="panel outcome ok">
+  <div class="eyebrow">Гипотеза ИИ · класс причины: <b>{{ card.hypothesis.class }}</b></div>
+  <p class="hypothesis">{{ card.hypothesis.text }}</p>
+  <div class="evidence">
+    Опирается на факты:
+    {% for fact_id in card.hypothesis.fact_ids %}<a class="fact-link" href="#{{ fact_id }}">{{ fact_id }}</a>{% endfor %}
+  </div>
+  <p class="note">Сформировано моделью {{ card.model.version }}. Это предположение, а не установленная причина: проверьте его по фактам.</p>
+  <div class="decision">
+    {% if card.decision %}
+      <span class="badge neutral">Решение дежурного: {{ card.decision_label }}</span>
+      <span class="muted">{{ card.decision.decided_at | dt }}</span>
+    {% else %}
+      <span class="badge neutral">Ожидает решения</span>
+      <button onclick="decide({{ card.id }}, 'confirmed', this)">Подтвердить</button>
+      <button class="secondary" onclick="decide({{ card.id }}, 'rejected', this)">Отклонить</button>
+    {% endif %}
+  </div>
+</section>
+
+{% elif card.status == "INSUFFICIENT" or card.status == "ERROR" %}
+<section class="panel outcome {{ card.status_kind }}">
+  <div class="eyebrow">Итог анализа</div>
+  <p class="hypothesis">{{ card.explanation }}</p>
+  {% if card.missing %}<p><b>Чего не хватает:</b> {{ card.missing }}</p>{% endif %}
+  {% if card.next_step %}<p><b>Что проверить дальше:</b> {{ card.next_step }}</p>{% endif %}
+  <p class="note">
+    Гипотеза и класс не опубликованы, действий для дежурного нет.
+    {% if card.status == "ERROR" and card.model %}Собранные факты сохранены; неверный ответ модели хранится в базе отдельно от карточки.{% endif %}
+  </p>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Источники</h2>
+  {% if card.sources %}
+  <table class="list">
+    <thead><tr><th>Источник</th><th>Состояние</th><th>Режим</th><th>Причина и ограничения</th></tr></thead>
+    <tbody>
+    {% for source in card.sources %}
+      <tr>
+        <td>{{ source.title }}</td>
+        <td><span class="badge {{ {'ok': 'ok', 'error': 'err', 'off': 'neutral'}[source.status] }}">{{ card.source_status_labels[source.status] }}</span></td>
+        <td>{{ card.mode_labels[source.mode] }}</td>
+        <td>
+          {% if source.reason %}<div>{{ source.reason }}</div>{% endif %}
+          {% for note in source.notes %}<div class="muted">{{ note }}</div>{% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Статусы источников появятся после сбора фактов.</p>
+  {% endif %}
+
+  <h2>Факты <span class="muted">({{ card.facts | length }})</span></h2>
+  {% if card.facts %}
+  <ol class="facts">
+    {% for fact in card.facts %}
+    <li id="{{ fact.id }}" class="fact">
+      <div class="fact-head">
+        <span class="fact-id">{{ fact.id }}</span>
+        <span class="tag">{{ card.titles.get(fact.source, fact.source) }}</span>
+        <span class="muted">{{ fact.period }}</span>
+        {% if fact.metric %}<code>{{ fact.metric }}</code>{% endif %}
+      </div>
+      <div>{{ fact.text }}</div>
+      {% if fact.interval.from %}
+        <div class="muted tiny">интервал {{ fact.interval.from | dt }} — {{ fact.interval.to | dt }}</div>
+      {% elif fact.observed_at %}
+        <div class="muted tiny">время {{ fact.observed_at | dt }}</div>
+      {% endif %}
+      {% if fact.ref %}<a href="{{ fact.ref }}" target="_blank" rel="noopener noreferrer">открыть в источнике</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">{% if card.terminal %}Факты не собраны.{% else %}Факты собираются.{% endif %}</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Ограничения анализа</h2>
+  {% if card.limitations %}
+  <ul>
+    {% for item in card.limitations %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+  {% elif card.terminal %}
+  <p class="muted">Все подключённые источники доступны, окна покрыты полностью.</p>
+  {% else %}
+  <p class="muted">Определяются после сбора фактов.</p>
+  {% endif %}
+  <p class="muted tiny">
+    Модель: {% if card.model %}{{ card.model.version }} (temperature {{ card.model.params.temperature }}, тайм-аут {{ card.model.params.timeout_s }} с){% else %}не вызывалась{% endif %}.
+    Время от приёма до публикации: {{ card.elapsed_ms }} мс.
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,116 @@
+name: oncall
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: oncall
+      POSTGRES_PASSWORD: oncall
+      POSTGRES_DB: oncall
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oncall -d oncall"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.5
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=2d
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - promdata:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanagerdata:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:9093/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  generator:
+    build: ./generator
+    environment:
+      SCENARIO: ${SCENARIO:-baseline}
+      FAULT_START_MIN_AGO: ${FAULT_START_MIN_AGO:-0}
+    ports:
+      - "127.0.0.1:8081:8080"
+    restart: unless-stopped
+
+  gitlab-mock:
+    build: ./gitlab-mock
+    environment:
+      SCENARIO: ${SCENARIO:-baseline}
+      PROJECT_ID: ${GITLAB_PROJECT:-payment}
+    ports:
+      - "127.0.0.1:8082:8080"
+    restart: unless-stopped
+
+  copilot:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: oncall-copilot:local
+    depends_on:
+      db:
+        condition: service_healthy
+      prometheus:
+        condition: service_started
+      alertmanager:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql+psycopg://oncall:oncall@db:5432/oncall
+      PROMETHEUS_MODE: ${PROMETHEUS_MODE:-live}
+      PROMETHEUS_URL: http://prometheus:9090
+      GITLAB_MODE: ${GITLAB_MODE:-replay}
+      GITLAB_URL: ${GITLAB_URL:-http://gitlab-mock:8080}
+      GITLAB_PROJECT: ${GITLAB_PROJECT:-payment}
+      GITLAB_TOKEN: ${GITLAB_TOKEN:-}
+      REPLAY_FILE: ${REPLAY_FILE:-/app/dev/d01.json}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b-instruct}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ../dev:/app/dev:ro
+    healthcheck:
+      # Внутри контейнера нет curl: проверяем встроенными средствами Python.
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).status == 200 else 1)\""]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  promdata:
+  alertmanagerdata:
