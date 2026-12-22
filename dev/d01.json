@@ -1,0 +1,26 @@
+{
+  "alertname": "HighHttp5xx",
+  "service": "payment",
+  "prometheus": {
+    "15m": {
+      "http_5xx_pct": 13,
+      "p95_ms": 1250,
+      "memory_limit_used_pct": 99,
+      "oom_kills": 3
+    },
+    "60m": {
+      "http_5xx_pct": 4,
+      "p95_ms": 490,
+      "memory_limit_used_pct": 99,
+      "oom_kills": 3
+    }
+  },
+  "gitlab": [
+    {
+      "minutes_ago": 35,
+      "kind": "deploy",
+      "status": "success",
+      "detail": "Проверка готовности пройдена"
+    }
+  ]
+}

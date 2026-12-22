@@ -1,0 +1,17 @@
+groups:
+  - name: payment
+    rules:
+      - alert: HighHttp5xx
+        expr: (100 * sum(rate(http_requests_total{job="payment",code=~"5.."}[3m])) / sum(rate(http_requests_total{job="payment"}[3m]))) > 5
+        for: 30s
+        labels:
+          service: payment
+        annotations:
+          summary: "Высокая доля HTTP 5xx у сервиса payment (больше 5% за 3 минуты)"
+      - alert: DeployFailed
+        expr: payment_last_deploy_successful{job="payment"} == 0
+        for: 30s
+        labels:
+          service: payment
+        annotations:
+          summary: "Последний деплой сервиса payment завершился неудачно"

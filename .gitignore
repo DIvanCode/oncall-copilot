@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Секреты
+.env
+stand/.env
+
+# Конфигурация агента (не часть сервиса)
+.zcode/
+
+# Комплект с контрольными случаями и эталонными метками: не публиковать
+ai stuff/

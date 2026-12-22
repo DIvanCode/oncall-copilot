@@ -1,0 +1,15 @@
+{
+  "alertname": "HighHttp5xx",
+  "service": "payment",
+  "prometheus": {
+    "15m": {
+      "http_5xx_pct": 9,
+      "p95_ms": 700
+    },
+    "60m": {
+      "http_5xx_pct": 2,
+      "p95_ms": 300
+    }
+  },
+  "gitlab": []
+}

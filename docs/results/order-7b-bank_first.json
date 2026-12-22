@@ -1,0 +1,2071 @@
+{
+ "model": "qwen2.5:7b-instruct",
+ "runs": 5,
+ "order": "bank_first",
+ "fixed_T": "2026-12-22T12:00:00+00:00",
+ "prompt_sha256": "47966a93df51",
+ "meta": {
+  "loaded": true,
+  "server_version": "0.40.25",
+  "requested": "qwen2.5:7b-instruct",
+  "digest": null,
+  "family": "qwen2",
+  "parameter_size": "7.6B",
+  "quantization_level": "Q4_K_M"
+ },
+ "stamp": "2026-12-22 17:13 UTC",
+ "inputs": {
+  "d01": "623d05beafeea8a4",
+  "d02": "1680ec5cc313eaa3",
+  "d03": "866a5dddf69b4543",
+  "d04": "8c68360ccceafb7c",
+  "d05": "65816abb542bd41c",
+  "c1_old_cancel_plus_oom": "d31ef50caa9f130e",
+  "c2_memory_full_disk_ok": "e7f0607a8c352583",
+  "c3_bank_timeouts_normal_resources": "00e2747f2da8f2b2",
+  "c4_only_5xx": "6d455ae6fcdbda48"
+ },
+ "summary": {
+  "d01": {
+   "expected": "ресурсы",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 5,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 5,
+   "got": {
+    "ресурсы": 5
+   }
+  },
+  "d02": {
+   "expected": "pipeline",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 0,
+   "grounding": {
+    "supported": 0,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 0,
+   "got": {
+    "insufficient": 5
+   }
+  },
+  "d03": {
+   "expected": "зависимость",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 0,
+   "grounding": {
+    "supported": 0,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 0,
+   "got": {
+    "insufficient": 5
+   }
+  },
+  "d04": {
+   "expected": "конфиг",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 0,
+   "grounding": {
+    "supported": 0,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 0,
+   "got": {
+    "insufficient": 5
+   }
+  },
+  "d05": {
+   "expected": "insufficient",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 0,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 0,
+   "got": {
+    "insufficient": 5
+   }
+  },
+  "c1_old_cancel_plus_oom": {
+   "expected": "ресурсы",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 5,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 5,
+   "got": {
+    "ресурсы": 5
+   }
+  },
+  "c2_memory_full_disk_ok": {
+   "expected": "ресурсы",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 5,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 5,
+   "got": {
+    "ресурсы": 5
+   }
+  },
+  "c3_bank_timeouts_normal_resources": {
+   "expected": "зависимость",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 0,
+   "grounding": {
+    "supported": 0,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 0,
+   "got": {
+    "insufficient": 5
+   }
+  },
+  "c4_only_5xx": {
+   "expected": "insufficient",
+   "attempts": 5,
+   "errors": 0,
+   "invalid": 0,
+   "valid": 5,
+   "class_matches": 5,
+   "grounding": {
+    "supported": 0,
+    "contradicted": 0,
+    "unsupported": 0
+   },
+   "published": 0,
+   "got": {
+    "insufficient": 5
+   }
+  }
+ },
+ "totals": {
+  "attempts": 45,
+  "errors": 0,
+  "invalid": 0,
+  "valid": 45,
+  "class_matches": 25,
+  "grounding_supported": 15,
+  "grounding_contradicted": 0,
+  "grounding_unsupported": 0,
+  "published": 15
+ },
+ "attempts": [
+  {
+   "input": "d01",
+   "input_hash": "623d05beafeea8a4",
+   "expected": "resources",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1658,
+   "eval_count": 51,
+   "eval_ms": 1121,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F4",
+     "F3"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F4"
+    ]
+   },
+   "model_text": "Память payment переполнена, вызвав три события oom_kills.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 3.",
+   "error": null
+  },
+  {
+   "input": "d01",
+   "input_hash": "623d05beafeea8a4",
+   "expected": "resources",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1317,
+   "eval_count": 51,
+   "eval_ms": 1119,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F4",
+     "F3"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F4"
+    ]
+   },
+   "model_text": "Память payment переполнена, вызвав три события oom_kills.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 3.",
+   "error": null
+  },
+  {
+   "input": "d01",
+   "input_hash": "623d05beafeea8a4",
+   "expected": "resources",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1319,
+   "eval_count": 51,
+   "eval_ms": 1119,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F4",
+     "F3"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F4"
+    ]
+   },
+   "model_text": "Память payment переполнена, вызвав три события oom_kills.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 3.",
+   "error": null
+  },
+  {
+   "input": "d01",
+   "input_hash": "623d05beafeea8a4",
+   "expected": "resources",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1323,
+   "eval_count": 51,
+   "eval_ms": 1124,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F4",
+     "F3"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F4"
+    ]
+   },
+   "model_text": "Память payment переполнена, вызвав три события oom_kills.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 3.",
+   "error": null
+  },
+  {
+   "input": "d01",
+   "input_hash": "623d05beafeea8a4",
+   "expected": "resources",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1328,
+   "eval_count": 51,
+   "eval_ms": 1125,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F4",
+     "F3"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F4"
+    ]
+   },
+   "model_text": "Память payment переполнена, вызвав три события oom_kills.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 3.",
+   "error": null
+  },
+  {
+   "input": "d02",
+   "input_hash": "1680ec5cc313eaa3",
+   "expected": "pipeline",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1661,
+   "eval_count": 53,
+   "eval_ms": 1170,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d02",
+   "input_hash": "1680ec5cc313eaa3",
+   "expected": "pipeline",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1370,
+   "eval_count": 53,
+   "eval_ms": 1171,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d02",
+   "input_hash": "1680ec5cc313eaa3",
+   "expected": "pipeline",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1371,
+   "eval_count": 53,
+   "eval_ms": 1161,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d02",
+   "input_hash": "1680ec5cc313eaa3",
+   "expected": "pipeline",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1359,
+   "eval_count": 53,
+   "eval_ms": 1162,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d02",
+   "input_hash": "1680ec5cc313eaa3",
+   "expected": "pipeline",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1363,
+   "eval_count": 53,
+   "eval_ms": 1162,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d03",
+   "input_hash": "866a5dddf69b4543",
+   "expected": "dependency",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 2375,
+   "eval_count": 82,
+   "eval_ms": 1826,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d03",
+   "input_hash": "866a5dddf69b4543",
+   "expected": "dependency",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1603,
+   "eval_count": 63,
+   "eval_ms": 1399,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d03",
+   "input_hash": "866a5dddf69b4543",
+   "expected": "dependency",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1602,
+   "eval_count": 63,
+   "eval_ms": 1398,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d03",
+   "input_hash": "866a5dddf69b4543",
+   "expected": "dependency",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1605,
+   "eval_count": 63,
+   "eval_ms": 1392,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d03",
+   "input_hash": "866a5dddf69b4543",
+   "expected": "dependency",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1587,
+   "eval_count": 63,
+   "eval_ms": 1388,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d04",
+   "input_hash": "8c68360ccceafb7c",
+   "expected": "config",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1604,
+   "eval_count": 53,
+   "eval_ms": 1164,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d04",
+   "input_hash": "8c68360ccceafb7c",
+   "expected": "config",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1745,
+   "eval_count": 70,
+   "eval_ms": 1547,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d04",
+   "input_hash": "8c68360ccceafb7c",
+   "expected": "config",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1753,
+   "eval_count": 70,
+   "eval_ms": 1552,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d04",
+   "input_hash": "8c68360ccceafb7c",
+   "expected": "config",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1754,
+   "eval_count": 70,
+   "eval_ms": 1552,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d04",
+   "input_hash": "8c68360ccceafb7c",
+   "expected": "config",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1757,
+   "eval_count": 70,
+   "eval_ms": 1546,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d05",
+   "input_hash": "65816abb542bd41c",
+   "expected": "insufficient",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1526,
+   "eval_count": 51,
+   "eval_ms": 1129,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d05",
+   "input_hash": "65816abb542bd41c",
+   "expected": "insufficient",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1386,
+   "eval_count": 54,
+   "eval_ms": 1184,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d05",
+   "input_hash": "65816abb542bd41c",
+   "expected": "insufficient",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1388,
+   "eval_count": 54,
+   "eval_ms": 1187,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d05",
+   "input_hash": "65816abb542bd41c",
+   "expected": "insufficient",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1396,
+   "eval_count": 54,
+   "eval_ms": 1193,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "d05",
+   "input_hash": "65816abb542bd41c",
+   "expected": "insufficient",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1399,
+   "eval_count": 54,
+   "eval_ms": 1192,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c1_old_cancel_plus_oom",
+   "input_hash": "d31ef50caa9f130e",
+   "expected": "resources",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1663,
+   "eval_count": 51,
+   "eval_ms": 1131,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F4",
+     "F3"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F4"
+    ]
+   },
+   "model_text": "Память payment переполнена, вызвав три события oom_kills.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 3.",
+   "error": null
+  },
+  {
+   "input": "c1_old_cancel_plus_oom",
+   "input_hash": "d31ef50caa9f130e",
+   "expected": "resources",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1328,
+   "eval_count": 51,
+   "eval_ms": 1121,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F4",
+     "F3"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F4"
+    ]
+   },
+   "model_text": "Память payment переполнена, вызвав три события oom_kills.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 3.",
+   "error": null
+  },
+  {
+   "input": "c1_old_cancel_plus_oom",
+   "input_hash": "d31ef50caa9f130e",
+   "expected": "resources",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1325,
+   "eval_count": 51,
+   "eval_ms": 1120,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F4",
+     "F3"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F4"
+    ]
+   },
+   "model_text": "Память payment переполнена, вызвав три события oom_kills.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 3.",
+   "error": null
+  },
+  {
+   "input": "c1_old_cancel_plus_oom",
+   "input_hash": "d31ef50caa9f130e",
+   "expected": "resources",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1327,
+   "eval_count": 51,
+   "eval_ms": 1121,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F4",
+     "F3"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F4"
+    ]
+   },
+   "model_text": "Память payment переполнена, вызвав три события oom_kills.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 3.",
+   "error": null
+  },
+  {
+   "input": "c1_old_cancel_plus_oom",
+   "input_hash": "d31ef50caa9f130e",
+   "expected": "resources",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1325,
+   "eval_count": 51,
+   "eval_ms": 1119,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F4",
+     "F3"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F4"
+    ]
+   },
+   "model_text": "Память payment переполнена, вызвав три события oom_kills.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 3.",
+   "error": null
+  },
+  {
+   "input": "c2_memory_full_disk_ok",
+   "input_hash": "e7f0607a8c352583",
+   "expected": "resources",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1962,
+   "eval_count": 61,
+   "eval_ms": 1354,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F3",
+     "F11"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F11"
+    ]
+   },
+   "model_text": "Признаки переполнения памяти и ошибка ожидаемой утилизации обнаружены.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 2.",
+   "error": null
+  },
+  {
+   "input": "c2_memory_full_disk_ok",
+   "input_hash": "e7f0607a8c352583",
+   "expected": "resources",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1558,
+   "eval_count": 61,
+   "eval_ms": 1354,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F3",
+     "F11"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F11"
+    ]
+   },
+   "model_text": "Признаки переполнения памяти и ошибка ожидаемой утилизации обнаружены.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 2.",
+   "error": null
+  },
+  {
+   "input": "c2_memory_full_disk_ok",
+   "input_hash": "e7f0607a8c352583",
+   "expected": "resources",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1559,
+   "eval_count": 61,
+   "eval_ms": 1354,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F3",
+     "F11"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F11"
+    ]
+   },
+   "model_text": "Признаки переполнения памяти и ошибка ожидаемой утилизации обнаружены.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 2.",
+   "error": null
+  },
+  {
+   "input": "c2_memory_full_disk_ok",
+   "input_hash": "e7f0607a8c352583",
+   "expected": "resources",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1550,
+   "eval_count": 61,
+   "eval_ms": 1344,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F3",
+     "F11"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F11"
+    ]
+   },
+   "model_text": "Признаки переполнения памяти и ошибка ожидаемой утилизации обнаружены.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 2.",
+   "error": null
+  },
+  {
+   "input": "c2_memory_full_disk_ok",
+   "input_hash": "e7f0607a8c352583",
+   "expected": "resources",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1547,
+   "eval_count": 61,
+   "eval_ms": 1345,
+   "outcome": {
+    "status": "READY",
+    "class": "ресурсы",
+    "cause": "memory_oom",
+    "fact_ids": [
+     "F3",
+     "F11"
+    ],
+    "explanation": null,
+    "valid": true
+   },
+   "grounding": {
+    "status": "supported",
+    "cause": "memory_oom",
+    "title": "Завершения по OOM",
+    "supports": [
+     "F3"
+    ],
+    "contradictions": [],
+    "unrelated": [
+     "F11"
+    ]
+   },
+   "model_text": "Признаки переполнения памяти и ошибка ожидаемой утилизации обнаружены.",
+   "published_text": "За 15 минут до T зафиксированы завершения payment по OOM — 2.",
+   "error": null
+  },
+  {
+   "input": "c3_bank_timeouts_normal_resources",
+   "input_hash": "00e2747f2da8f2b2",
+   "expected": "dependency",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 2539,
+   "eval_count": 84,
+   "eval_ms": 1871,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c3_bank_timeouts_normal_resources",
+   "input_hash": "00e2747f2da8f2b2",
+   "expected": "dependency",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1790,
+   "eval_count": 71,
+   "eval_ms": 1584,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c3_bank_timeouts_normal_resources",
+   "input_hash": "00e2747f2da8f2b2",
+   "expected": "dependency",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1787,
+   "eval_count": 71,
+   "eval_ms": 1585,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c3_bank_timeouts_normal_resources",
+   "input_hash": "00e2747f2da8f2b2",
+   "expected": "dependency",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1786,
+   "eval_count": 71,
+   "eval_ms": 1580,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c3_bank_timeouts_normal_resources",
+   "input_hash": "00e2747f2da8f2b2",
+   "expected": "dependency",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1777,
+   "eval_count": 71,
+   "eval_ms": 1573,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c4_only_5xx",
+   "input_hash": "6d455ae6fcdbda48",
+   "expected": "insufficient",
+   "attempt": 1,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1515,
+   "eval_count": 54,
+   "eval_ms": 1185,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c4_only_5xx",
+   "input_hash": "6d455ae6fcdbda48",
+   "expected": "insufficient",
+   "attempt": 2,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1340,
+   "eval_count": 51,
+   "eval_ms": 1119,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c4_only_5xx",
+   "input_hash": "6d455ae6fcdbda48",
+   "expected": "insufficient",
+   "attempt": 3,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1328,
+   "eval_count": 51,
+   "eval_ms": 1125,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c4_only_5xx",
+   "input_hash": "6d455ae6fcdbda48",
+   "expected": "insufficient",
+   "attempt": 4,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1344,
+   "eval_count": 51,
+   "eval_ms": 1129,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  },
+  {
+   "input": "c4_only_5xx",
+   "input_hash": "6d455ae6fcdbda48",
+   "expected": "insufficient",
+   "attempt": 5,
+   "model": {
+    "requested": "qwen2.5:7b-instruct",
+    "digest": null,
+    "family": "qwen2",
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+   },
+   "params": {
+    "temperature": 0.0,
+    "num_predict": 400,
+    "num_ctx": 4096,
+    "seed": 42,
+    "format": "json",
+    "stream": false,
+    "fact_order": "bank_first"
+   },
+   "request_ms": 1329,
+   "eval_count": 51,
+   "eval_ms": 1126,
+   "outcome": {
+    "status": "INSUFFICIENT",
+    "class": null,
+    "cause": null,
+    "fact_ids": [],
+    "explanation": "Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",
+    "valid": true
+   },
+   "grounding": null,
+   "model_text": null,
+   "published_text": null,
+   "error": null
+  }
+ ]
+}

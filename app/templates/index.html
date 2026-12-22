@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}On-call Copilot — алерты{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Последние алерты</h1>
+  {% if cards %}
+  <table class="list">
+    <thead>
+      <tr><th>№</th><th>Алерт</th><th>Сервис</th><th>Начало срабатывания</th><th>Итог анализа</th><th>Время</th></tr>
+    </thead>
+    <tbody>
+    {% for card in cards %}
+      <tr>
+        <td><a href="/alerts/{{ card.id }}">#{{ card.id }}</a></td>
+        <td>{{ card.alert.alertname }}</td>
+        <td>{{ card.alert.service }}</td>
+        <td>{{ card.alert.starts_at | dt }}</td>
+        <td>
+          <span class="badge {{ card.status_kind }}">{{ card.status_label }}</span>
+          {% if card.hypothesis %}<span class="muted"> · {{ card.hypothesis.class }}</span>{% endif %}
+          {% if card.decision %}<span class="muted"> · {{ card.decision_label }}</span>{% endif %}
+        </td>
+        <td class="num">{{ card.elapsed_ms }} мс</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Алертов ещё нет. Учебный алерт отправляется так:
+    <code>python dev/smoke.py --base http://127.0.0.1:8000 --expect READY</code></p>
+  {% endif %}
+</section>
+{% endblock %}
