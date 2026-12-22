@@ -10,10 +10,11 @@ import pytest
 
 from app import net
 from app.collectors import gitlab, prometheus
-from app.collectors.types import STATUS_ERROR, STATUS_OK
+from app.collectors.types import STATUS_ERROR, STATUS_OK, MetricObservation
+from app.facts import METRIC_META, metric_text, window_notes
 from app.db import iso
-from app.facts import build_fact_drafts, source_notes
-from tests.conftest import SECRET, make_settings
+from app.facts import build_fact_drafts, source_notes  # noqa: F401  (source_notes используется ниже)
+from conftest import SECRET, make_settings
 
 T = datetime(2026, 12, 22, 12, 0, 0, tzinfo=timezone.utc)
 MARKERS = {
@@ -276,3 +277,66 @@ async def test_gitlab_requires_url_and_token():
     assert without_token.status == STATUS_ERROR and "GITLAB_TOKEN" in without_token.reason
     without_url = await gitlab.gitlab_live(make_settings(gitlab_url=""), T)
     assert without_url.status == STATUS_ERROR and "GITLAB_URL" in without_url.reason
+
+
+async def test_event_finishing_after_starts_at_is_not_reported_as_failed():
+    """Pipeline создан до T, упал после T: для инцидента, начавшегося в T, его итог неизвестен."""
+    now = datetime.now(timezone.utc)
+    created = iso(now - timedelta(minutes=10))
+    late = iso(now + timedelta(minutes=5))
+    stub = install_gitlab(GitLabStub(
+        pipelines=[{"id": 7, "status": "failed", "ref": "main", "created_at": created, "updated_at": late, "web_url": "http://gitlab.test/p/7", "yaml_errors": None}],
+        deployments=[dict(deploy(9, 8, status="failed", reason="script_failure"), updated_at=late)],
+        jobs={7: [{"id": 70, "name": "deploy-prod", "status": "failed", "failure_reason": "script_failure", "finished_at": late}]},
+        traces={70: "Error: UPGRADE FAILED after the incident started"},
+    ))
+    result = await gitlab.gitlab_live(make_settings(), now)
+
+    pipeline, deployment = result.events
+    assert (pipeline.status, deployment.status) == (gitlab.IN_PROGRESS, gitlab.IN_PROGRESS)
+    assert "failed" not in pipeline.detail and "deploy-prod" not in pipeline.detail and "UPGRADE" not in pipeline.detail
+    assert not [r for r in stub.requests if r.url.path.endswith(("/jobs", "/trace"))], "задания и логи не запрашиваются"
+    drafts = build_fact_drafts([result], now)
+    assert all(d.status == gitlab.IN_PROGRESS for d in drafts)
+
+
+async def test_secrets_from_job_trace_never_reach_facts():
+    secrets = ["glpat-1234567890abcdef", "eyJhbGciOiJI.abc", "Sup3rSecret", "hunter2"]
+    install_gitlab(GitLabStub(
+        pipelines=[pipe(7, 6, status="failed")],
+        jobs={7: [{"id": 70, "name": "deploy password=hunter2", "status": "failed", "failure_reason": "script_failure"}]},
+        traces={70: "Error: PRIVATE-TOKEN: glpat-1234567890abcdef is invalid\nAuthorization: Bearer eyJhbGciOiJI.abc\n"
+                    "fatal: clone https://deploy:Sup3rSecret@gitlab.example.com/repo failed\nJOB status: failed"},
+    ))
+    result = await gitlab.gitlab_live(make_settings(), datetime.now(timezone.utc))
+
+    detail = result.events[0].detail
+    assert "deploy password=***" in detail and "clone https://***@gitlab.example.com/repo failed" in detail
+    assert "JOB status: failed" in detail, "строки ошибки сохранены, секреты в них замаскированы"
+    leaked = [secret for secret in secrets if secret in detail]
+    assert leaked == [], f"секреты из trace попали в факт: {leaked}"
+    assert "***" in detail
+
+
+def test_nested_window_maximum_cannot_shrink():
+    short = MetricObservation("memory_limit_used_pct", "15m", 99.0)
+    assert window_notes([short, MetricObservation("memory_limit_used_pct", "60m", 99.0)]) == []
+    (note,) = window_notes([short, MetricObservation("memory_limit_used_pct", "60m", 74.0)])
+    assert "Пик использования лимита памяти за 60 минут (74 %) ниже, чем за 15 минут (99 %)" in note
+    # Для средних, p95 и долей правила вложенности нет.
+    assert window_notes([MetricObservation("cpu_pct", "15m", 90.0), MetricObservation("cpu_pct", "60m", 40.0)]) == []
+    assert window_notes([MetricObservation("p95_ms", "15m", 900.0), MetricObservation("p95_ms", "60m", 100.0)]) == []
+    assert window_notes([MetricObservation("http_5xx_pct", "15m", 9.0), MetricObservation("http_5xx_pct", "60m", 1.0)]) == []
+
+
+def test_live_maximum_uses_one_denominator_for_both_windows():
+    for key in ("memory_limit_used_pct", "disk_limit_used_pct"):
+        query = prometheus.QUERIES[key]
+        assert query.count("max(") == 2 and query.count("/ max(") == 1, "один и тот же лимит в знаменателе для любого окна"
+        assert "max_over_time(" in query
+
+
+def test_fact_wording():
+    assert metric_text("oom_kills", 3, "15m") == "Число завершений по OOM за 15 минут — 3"
+    assert metric_text("memory_limit_used_pct", 99, "60m") == "Пик использования лимита памяти за 60 минут — 99 %"
+    assert METRIC_META["oom_kills"][1] == ""

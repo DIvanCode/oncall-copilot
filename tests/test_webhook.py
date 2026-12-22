@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta, timezone
 
-from tests.conftest import IS_POSTGRES, alert_payload, send_and_wait, wait_terminal, webhook
+from conftest import IS_POSTGRES, alert_payload, send_and_wait, wait_terminal, webhook
 
 
 async def test_post_returns_id_and_analysis_completes_without_buttons(stand):

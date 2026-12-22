@@ -107,6 +107,10 @@ class Fact(Base):
     text: Mapped[str] = mapped_column(Text, nullable=False)
     # Идентификатор или ссылка на исходные данные, если источник её дал.
     ref: Mapped[str | None] = mapped_column(String(512))
+    # Для событий GitLab — вид, статус и описание отдельными полями (у записей до миграции 0002 пусто).
+    kind: Mapped[str | None] = mapped_column(String(64))
+    status: Mapped[str | None] = mapped_column(String(64))
+    detail: Mapped[str | None] = mapped_column(Text)
 
 
 class SourceStatus(Base):

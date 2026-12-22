@@ -93,3 +93,18 @@ table.list th { color: var(--muted); font-weight: 600; font-size: 13px; }
 .fact-head { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; font-size: 13px; flex-wrap: wrap; }
 .fact-id { font-family: Consolas, monospace; font-weight: 700; color: var(--accent); }
 .tag { padding: 1px 8px; border-radius: 999px; background: var(--neutral-bg); color: var(--neutral); font-size: 12px; font-weight: 600; }
+
+/* Свернутые второстепенные метки времени */
+details.times summary { cursor: pointer; font-size: 13px; color: var(--muted); margin-top: 4px; }
+details.times[open] summary { margin-bottom: 2px; }
+
+/* Процитированные факты: значение рядом с выводом */
+.cited { margin: 8px 0 4px; }
+.cited-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.cited-list li { display: flex; gap: 10px; align-items: baseline; }
+.fact-link:target, .cell:target, .fact:target { background: #fdf1c7; border-radius: 6px; }
+
+/* Сравнительная таблица метрик по окнам */
+table.metrics td.num { text-align: right; white-space: nowrap; }
+table.metrics td:first-child { width: 52%; }
+.cell { display: inline-block; min-width: 3.5em; padding: 1px 6px; border-radius: 6px; }

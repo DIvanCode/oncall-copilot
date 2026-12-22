@@ -1,0 +1,26 @@
+{
+  "alertname": "HighHttp5xx",
+  "service": "payment",
+  "prometheus": {
+    "15m": {
+      "http_5xx_pct": 12,
+      "p95_ms": 900,
+      "oom_kills": 3,
+      "memory_limit_used_pct": 99
+    },
+    "60m": {
+      "http_5xx_pct": 3,
+      "p95_ms": 420,
+      "oom_kills": 3,
+      "memory_limit_used_pct": 99
+    }
+  },
+  "gitlab": [
+    {
+      "minutes_ago": 50,
+      "kind": "pipeline",
+      "status": "canceled",
+      "detail": "Сборка отменена пользователем задолго до сбоя"
+    }
+  ]
+}

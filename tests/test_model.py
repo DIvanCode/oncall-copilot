@@ -10,7 +10,7 @@ from app import net
 from app.config import STATUS_ERROR, STATUS_READY, Settings
 from app.llm.ollama import warmup
 from app.llm.validate import evaluate
-from tests.conftest import SECRET, alert_payload, send_and_wait
+from conftest import SECRET, alert_payload, send_and_wait
 
 FACT_FIELDS = {"id", "source", "period", "metric", "value", "unit", "event", "status", "detail"}
 # Всё, что не должно попадать в запрос: разметка сценария, служебные поля webhook, секреты, пути файлов.

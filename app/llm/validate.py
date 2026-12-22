@@ -45,19 +45,30 @@ def evaluate(raw: str | None, fact_keys: set[str], error: str | None = None) -> 
     return _invalid(f"неизвестный статус «{str(status)[:40]}»")
 
 
+def _text(value: object) -> str | None:
+    """Непустая строка после strip. Числа, коллекции, bool и null текстом не считаются."""
+    if not isinstance(value, str):
+        return None
+    return value.strip() or None
+
+
 def _ready(data: dict, fact_keys: set[str]) -> Outcome:
     # Класс должен быть одним из четырёх кодов; русское написание класса тоже принимается.
-    answer = str(data.get("class") or "").strip().casefold()
+    answer = _text(data.get("class"))
+    answer = answer.casefold() if answer else ""
     hypothesis_class = CLASS_CODES.get(answer) or (answer if answer in HYPOTHESIS_CLASSES else None)
     if hypothesis_class is None:
         return _invalid(f"неизвестный класс причины «{answer[:40] or 'пусто'}»")
 
-    text = str(data.get("text") or "").strip()
-    if not text:
-        return _invalid("пустое объяснение")
+    text = _text(data.get("text"))
+    if text is None:
+        return _invalid("пустое объяснение: text должен быть непустой строкой")
 
-    ids = data.get("fact_ids")
-    if not isinstance(ids, list) or not ids or not all(isinstance(i, str) for i in ids):
+    raw_ids = data.get("fact_ids")
+    if not isinstance(raw_ids, list) or not raw_ids or not all(isinstance(i, str) for i in raw_ids):
+        return _invalid("пустой или некорректный список fact_ids")
+    ids = [i.strip() for i in raw_ids]
+    if not all(ids):
         return _invalid("пустой или некорректный список fact_ids")
     unknown = [i for i in ids if i not in fact_keys]
     if unknown:
@@ -68,10 +79,10 @@ def _ready(data: dict, fact_keys: set[str]) -> Outcome:
 
 
 def _insufficient(data: dict) -> Outcome:
-    missing = str(data.get("missing") or "").strip()
-    next_step = str(data.get("next_step") or "").strip()
-    if not missing or not next_step:
-        return _invalid("в ответе insufficient нет описания пробела или следующего шага")
+    missing = _text(data.get("missing"))
+    next_step = _text(data.get("next_step"))
+    if missing is None or next_step is None:
+        return _invalid("в ответе insufficient missing и next_step должны быть непустыми строками")
     return Outcome(
         STATUS_INSUFFICIENT,
         explanation="Фактов недостаточно для обоснованной гипотезы: модель отказалась назвать причину.",

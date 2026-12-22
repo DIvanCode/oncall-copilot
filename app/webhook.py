@@ -97,17 +97,42 @@ def _insert_alert(session: AsyncSession, values: dict):
     )
 
 
-async def register(payload: object, sessions: async_sessionmaker, settings: Settings) -> dict:
-    """Регистрирует подходящие срабатывания. Вход и задача сохраняются одной транзакцией."""
+@dataclass(slots=True)
+class RegistrationResult:
+    """Итог обработки уведомления: сохранённые, штатно пропущенные и не сохранившиеся из-за сбоя."""
+
+    items: list[dict]
+    skipped: list[dict]
+    failed: list[dict]
+
+    @property
+    def incomplete(self) -> bool:
+        """Хотя бы один подходящий алерт не сохранён: отправитель должен повторить доставку."""
+        return bool(self.failed)
+
+    def as_dict(self) -> dict:
+        return {"items": self.items, "skipped": self.skipped, "failed": self.failed}
+
+
+async def register(payload: object, sessions: async_sessionmaker, settings: Settings) -> RegistrationResult:
+    """Регистрирует подходящие срабатывания. Вход и задача сохраняются одной транзакцией.
+
+    Сбой сохранения одного элемента не мешает остальным; такие элементы попадают в failed,
+    и webhook отвечает 503, чтобы Alertmanager доставил уведомление повторно. При повторе
+    уже сохранённые алерты возвращают прежний ID и повторно не анализируются.
+    """
     firings, skipped = classify(payload)
     items: list[dict] = []
+    failed: list[dict] = []
     for index, firing in enumerate(firings):
         try:
             items.append(await register_one(firing, sessions, settings))
-        except Exception:
+        except Exception as exc:
             log.exception("не удалось зарегистрировать срабатывание %s", firing.alertname)
-            skipped.append({"index": index, "alertname": firing.alertname, "reason": "ошибка регистрации"})
-    return {"items": items, "skipped": skipped}
+            failed.append(
+                {"index": index, "alertname": firing.alertname, "reason": f"ошибка сохранения ({type(exc).__name__})"}
+            )
+    return RegistrationResult(items, skipped, failed)
 
 
 async def register_one(firing: Firing, sessions: async_sessionmaker, settings: Settings) -> dict:

@@ -11,7 +11,7 @@
     "60m": {
       "http_5xx_pct": 4,
       "p95_ms": 490,
-      "memory_limit_used_pct": 74,
+      "memory_limit_used_pct": 99,
       "oom_kills": 3
     }
   },

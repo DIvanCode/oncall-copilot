@@ -6,7 +6,7 @@ import os
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import pool
+from sqlalchemy import pool, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
@@ -41,7 +41,16 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata, render_as_batch=True)
+    options: dict = {}
+    schema = config.attributes.get("schema")
+    if schema:
+        # Тесты PostgreSQL работают в случайной схеме: таблицы и журнал версий создаются в ней,
+        # схема public не затрагивается.
+        connection.execute(text(f'SET search_path TO "{schema}"'))
+        options = {"version_table_schema": schema, "include_schemas": True}
+    context.configure(
+        connection=connection, target_metadata=target_metadata, render_as_batch=True, **options
+    )
     with context.begin_transaction():
         context.run_migrations()
 

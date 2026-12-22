@@ -15,16 +15,21 @@ from .collectors.types import (
     SourceResult,
 )
 
-# Название и единицы известных метрик. Неизвестные ключи проходят как есть, с именем ключа вместо названия.
+# Название (с агрегатом) и единицы известных метрик. Неизвестные ключи проходят как есть.
+# Количество — без единицы измерения: «Число завершений по OOM за 15 минут — 3».
 METRIC_META: dict[str, tuple[str, str]] = {
     "http_5xx_pct": ("Доля ответов HTTP 5xx", "%"),
     "p95_ms": ("Задержка ответа p95", "мс"),
     "bank_api_timeout_pct": ("Доля тайм-аутов Bank API", "%"),
-    "oom_kills": ("Завершения контейнера по OOM", "раз"),
-    "cpu_pct": ("Утилизация CPU", "%"),
-    "memory_limit_used_pct": ("Использование лимита памяти", "%"),
-    "disk_limit_used_pct": ("Использование лимита диска", "%"),
+    "oom_kills": ("Число завершений по OOM", ""),
+    "cpu_pct": ("Средняя утилизация CPU", "%"),
+    "memory_limit_used_pct": ("Пик использования лимита памяти", "%"),
+    "disk_limit_used_pct": ("Пик использования лимита диска", "%"),
 }
+
+# Метрики-максимумы при неизменном знаменателе (лимите): окно 60 минут содержит окно 15 минут,
+# поэтому его максимум не может быть меньше. Для средних, p95 и долей такого правила нет.
+MAX_METRICS = ("memory_limit_used_pct", "disk_limit_used_pct")
 
 # Окно считается непокрытым, если наблюдений меньше его длины больше чем на минуту.
 COVERAGE_TOLERANCE_S = 60.0
@@ -69,6 +74,11 @@ def moment_label(moment: datetime, reference: datetime) -> str:
     return "T" if minutes == 0 else f"T−{minutes}м"
 
 
+def metric_text(key: str, value: float, window: str) -> str:
+    title, unit = METRIC_META.get(key, (key, ""))
+    return f"{title} за {window[:-1]} минут — {format_value(value, unit)}"
+
+
 def select_events(events: list[GitLabEvent], reference: datetime, limit: int = EVENT_LIMIT) -> list[GitLabEvent]:
     """События за [T−60 минут, T], самые свежие первыми, суммарно не более пяти."""
     since = reference - timedelta(seconds=EVENT_WINDOW_SECONDS)
@@ -89,18 +99,16 @@ def build_fact_drafts(results: list[SourceResult], reference: datetime) -> list[
             for window, seconds in WINDOWS:
                 values = {m.key: m.value for m in result.metrics if m.window == window}
                 for key in metric_order(values):
-                    title, unit = METRIC_META.get(key, (key, ""))
-                    value = values[key]
                     drafts.append(
                         FactDraft(
                             source=SOURCE_PROMETHEUS,
                             time_label=window_label(window),
-                            text=f"{title} за {window[:-1]} минут до T: {format_value(value, unit)}",
+                            text=metric_text(key, values[key], window),
                             interval_start=reference - timedelta(seconds=seconds),
                             interval_end=reference,
                             metric=key,
-                            value=value,
-                            unit=unit,
+                            value=values[key],
+                            unit=METRIC_META.get(key, (key, ""))[1],
                         )
                     )
         elif result.source == SOURCE_GITLAB:
@@ -121,8 +129,24 @@ def build_fact_drafts(results: list[SourceResult], reference: datetime) -> list[
     return drafts
 
 
+def window_notes(metrics) -> list[str]:
+    """Согласованность вложенных окон для максимумов: 60 минут не меньше 15 минут при том же знаменателе."""
+    values = {(m.key, m.window): m.value for m in metrics}
+    notes: list[str] = []
+    for key in MAX_METRICS:
+        short, long = values.get((key, "15m")), values.get((key, "60m"))
+        if short is None or long is None or long >= short:
+            continue
+        title, unit = METRIC_META[key]
+        notes.append(
+            f"несогласованные окна: {title} за 60 минут ({format_value(long, unit)})"
+            f" ниже, чем за 15 минут ({format_value(short, unit)})"
+        )
+    return notes
+
+
 def source_notes(result: SourceResult) -> list[str]:
-    """Ограничения по одному источнику: замечания клиента и честная оценка покрытия окна."""
+    """Ограничения по одному источнику: замечания клиента, оценка покрытия окна, согласованность окон."""
     notes = list(result.notes)
     if result.source == SOURCE_PROMETHEUS and result.status == STATUS_OK:
         for window, seconds in WINDOWS:
@@ -132,6 +156,7 @@ def source_notes(result: SourceResult) -> list[str]:
                     f"окно {window} покрыто наблюдениями только на {format_number(covered / 60)}"
                     f" из {seconds // 60} минут — это не полноценное окно"
                 )
+        notes.extend(window_notes(result.metrics))
     return notes
 
 

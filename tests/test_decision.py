@@ -5,7 +5,7 @@ from __future__ import annotations
 from sqlalchemy import select
 
 from app.models import Analysis
-from tests.conftest import send_and_wait, webhook, alert_payload
+from conftest import send_and_wait, webhook, alert_payload
 
 
 async def _snapshot(stand, analysis_id: int) -> dict:
@@ -69,7 +69,7 @@ async def test_decision_rules(stand):
 
     stand.model.fail = "connect"
     failed = (await stand.client.post("/webhooks/alertmanager", json=webhook([alert_payload(fingerprint="7" * 16)]))).json()["items"][0]["id"]
-    from tests.conftest import wait_terminal
+    from conftest import wait_terminal
 
     assert (await wait_terminal(stand.client, failed))["status"] == "ERROR"
     assert (await stand.client.post(f"/api/alerts/{failed}/decision", json={"decision": "confirmed"})).status_code == 409

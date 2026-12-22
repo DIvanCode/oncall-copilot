@@ -11,7 +11,7 @@ from sqlalchemy import select, update
 from app import net
 from app.db import iso, parse_iso
 from app.models import Analysis, Fact
-from tests.conftest import alert_payload, send_and_wait, wait_terminal, webhook
+from conftest import alert_payload, send_and_wait, wait_terminal, webhook
 
 TERMINAL = {"READY", "INSUFFICIENT", "ERROR"}
 

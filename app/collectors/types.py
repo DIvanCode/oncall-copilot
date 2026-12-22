@@ -70,3 +70,19 @@ def clean_text(raw: object, limit: int = MAX_DETAIL_CHARS) -> str:
     text = _CONTROL.sub(" ", "" if raw is None else str(raw))
     text = _WHITESPACE.sub(" ", text).strip()
     return text[:limit]
+
+
+# Секреты в тексте источника (логи заданий, описания): пара «имя = значение», заголовки авторизации
+# и реквизиты в URL. Маскируются до сохранения в базу, показа в интерфейсе и передачи модели.
+_SECRET_VALUE = re.compile(
+    r"(?i)\b(token|secret|password|passwd|pwd|api[_-]?key|access[_-]?key|private[_-]?token|authorization|auth)"
+    r"(\s*[=:]\s*)(\S+)"
+)
+_AUTH_SCHEME = re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9\-._=+/]{8,}")
+_URL_CREDENTIALS = re.compile(r"://[^\s/@:]+:[^\s/@]+")
+
+
+def redact_secrets(text: str) -> str:
+    text = _AUTH_SCHEME.sub(lambda m: f"{m.group(1)} ***", text)
+    text = _SECRET_VALUE.sub(lambda m: f"{m.group(1)}{m.group(2)}***", text)
+    return _URL_CREDENTIALS.sub("://***", text)

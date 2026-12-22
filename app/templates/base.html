@@ -10,7 +10,9 @@
 <body>
 <header class="top">
   <a class="brand" href="/">On-call Copilot</a>
-  <span class="modes">Режимы источников: {% for source, mode in modes.items() %}{{ titles.get(source, source) }}=<b>{{ mode }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</span>
+  {% if modes %}
+  <span class="modes">Текущие режимы источников: {% for source, mode in modes.items() %}{{ titles.get(source, source) }}=<b>{{ mode }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</span>
+  {% endif %}
 </header>
 <main>
 {% block content %}{% endblock %}

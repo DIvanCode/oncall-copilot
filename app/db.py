@@ -6,6 +6,7 @@ import re
 import sys
 from datetime import datetime, timezone
 
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -19,8 +20,11 @@ def prefer_selector_event_loop() -> None:
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 
-def create_db_engine(url: str) -> AsyncEngine:
-    """SQLite нужен только для тестов и локальной проверки логики; боевой режим — PostgreSQL."""
+def create_db_engine(url: str, schema: str | None = None) -> AsyncEngine:
+    """SQLite нужен только для тестов и локальной проверки логики; боевой режим — PostgreSQL.
+
+    schema — случайная схема для тестов PostgreSQL: все обращения идут в неё, public не затрагивается.
+    """
     if url.startswith("sqlite"):
         connect_args: dict = {"check_same_thread": False}
         if ":memory:" in url:
@@ -28,7 +32,20 @@ def create_db_engine(url: str) -> AsyncEngine:
             return create_async_engine(url, connect_args=connect_args, poolclass=StaticPool)
         # Файловая база даёт каждой сессии свою связь; запись ждёт освобождения блокировки.
         return create_async_engine(url, connect_args={**connect_args, "timeout": 30})
-    return create_async_engine(url, pool_pre_ping=True)
+    engine = create_async_engine(url, pool_pre_ping=True)
+    if schema:
+        @event.listens_for(engine.sync_engine, "connect")
+        def _set_search_path(dbapi_connection, _record) -> None:
+            # SET search_path у psycopg транзакционен: в обычном режиме он откатится вместе
+            # с первой транзакцией связи. Выполняем в autocommit, чтобы настройка жила весь сеанс.
+            autocommit = dbapi_connection.autocommit
+            dbapi_connection.autocommit = True
+            cursor = dbapi_connection.cursor()
+            cursor.execute(f'SET search_path TO "{schema}"')
+            cursor.close()
+            dbapi_connection.autocommit = autocommit
+
+    return engine
 
 
 def make_session_factory(engine: AsyncEngine) -> async_sessionmaker:

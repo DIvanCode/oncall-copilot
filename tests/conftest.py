@@ -1,7 +1,12 @@
 """Общая обвязка тестов: приложение на тестовой базе, имитация Ollama, ожидание итога.
 
-По умолчанию база — SQLite в памяти. Переменная TEST_DATABASE_URL задаёт PostgreSQL, тогда
-проверяются настоящие транзакции, UNIQUE и FOR UPDATE SKIP LOCKED.
+По умолчанию база — SQLite во временном файле, Docker не нужен.
+
+TEST_DATABASE_URL задаёт сервер PostgreSQL (например postgresql+psycopg://oncall:oncall@127.0.0.1:5433/oncall).
+Тогда фикстура создаёт на этом сервере одноразовую базу с случайным именем, а на каждый тест —
+отдельную случайную схему; и база, и схемы удаляются сами. База, указанная в URL, используется только
+чтобы подключиться к серверу: тесты никогда не пишут в неё и не трогают схему public, поэтому база
+стенда для тестов не используется.
 """
 from __future__ import annotations
 
@@ -18,11 +23,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
+import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import text
+from sqlalchemy.engine import make_url
 
 from app import net
 from app.config import Settings
@@ -34,14 +40,83 @@ prefer_selector_event_loop()
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 REPO = Path(__file__).resolve().parents[1]
-# По умолчанию — временный файл SQLite. TEST_DATABASE_URL=postgresql+psycopg://… включает PostgreSQL.
-if os.environ.get("TEST_DATABASE_URL"):
-    TEST_DATABASE_URL = os.environ["TEST_DATABASE_URL"]
-else:
-    _SQLITE_DIR = Path(tempfile.mkdtemp(prefix="oncall-tests-"))
-    TEST_DATABASE_URL = f"sqlite+aiosqlite:///{(_SQLITE_DIR / 'test.db').as_posix()}"
-IS_POSTGRES = TEST_DATABASE_URL.startswith("postgresql")
+# Адрес сервера PostgreSQL. База в этом адресе не используется:_tests создают свою.
+GIVEN_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "")
+IS_POSTGRES = GIVEN_DATABASE_URL.startswith("postgresql")
 SECRET = "stand-token-SECRET-DO-NOT-LEAK"
+
+TEST_DATABASE_URL: str = ""  # рабочий адрес: файл SQLite или одноразовая база
+_SCHEMA: str | None = None  # случайная схема текущего теста (PostgreSQL)
+_SQLITE_DIR: Path | None = None
+
+
+def _sqlite_url() -> str:
+    global _SQLITE_DIR
+    if _SQLITE_DIR is None:
+        _SQLITE_DIR = Path(tempfile.mkdtemp(prefix="oncall-tests-"))
+    return f"sqlite+aiosqlite:///{(_SQLITE_DIR / 'test.db').as_posix()}"
+
+
+def _admin_url(url: str) -> str:
+    return make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
+
+
+def _admin(url: str, *statements: str) -> None:
+    """Служебная операция на сервере PostgreSQL: синхронный драйвер, вне цикла событий теста."""
+    with psycopg.connect(_admin_url(url), autocommit=True) as connection:
+        for statement in statements:
+            connection.execute(statement)
+
+
+def _reset_schema(url: str, schema: str) -> None:
+    """Схема текущего теста пересоздаётся пустой. Схема public не упоминается и не трогается."""
+    _admin(
+        url,
+        f'DROP SCHEMA IF EXISTS "{schema}" CASCADE',
+        f'CREATE SCHEMA "{schema}"',
+    )
+
+
+def _drop_schema(url: str, schema: str) -> None:
+    _admin(url, f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+
+
+@pytest.fixture(scope="session", autouse=True)
+def database():
+    """Одноразовая база на сервере из TEST_DATABASE_URL (или файл SQLite). Никогда — база стенда."""
+    global TEST_DATABASE_URL
+    if not IS_POSTGRES:
+        TEST_DATABASE_URL = _sqlite_url()
+        yield
+        return
+
+    given = make_url(GIVEN_DATABASE_URL)
+    disposable = f"oncall_test_{uuid.uuid4().hex[:8]}"
+    try:
+        _admin(GIVEN_DATABASE_URL, f'CREATE DATABASE "{disposable}"')
+    except psycopg.Error as exc:  # нет права CREATEDB — работаем случайными схемами в указанной базе
+        if given.database in {"oncall", "postgres"}:
+            pytest.exit(
+                f"Не удалось создать одноразовую базу на сервере ({type(exc).__name__}). База стенда для тестов "
+                "не используется: задайте TEST_DATABASE_URL с правом CREATEDB.",
+                returncode=2,
+            )
+        TEST_DATABASE_URL = GIVEN_DATABASE_URL
+    else:
+        TEST_DATABASE_URL = given.set(database=disposable).render_as_string(hide_password=False)
+    yield
+    _admin(GIVEN_DATABASE_URL, f'DROP DATABASE IF EXISTS "{disposable}" WITH (FORCE)')
+
+
+@pytest.fixture(autouse=True)
+def schema_scope():
+    """На каждый тест — своя случайная схема PostgreSQL; после теста она удаляется."""
+    global _SCHEMA
+    _SCHEMA = f"t{uuid.uuid4().hex[:10]}" if IS_POSTGRES else None
+    yield
+    if _SCHEMA:
+        _drop_schema(TEST_DATABASE_URL, _SCHEMA)
+    _SCHEMA = None
 
 
 def make_settings(**overrides) -> Settings:
@@ -70,6 +145,8 @@ def run_migrations(sync_connection) -> None:
     config.set_main_option("script_location", str(REPO / "migrations"))
     config.set_main_option("prepend_sys_path", str(REPO))
     config.attributes["connection"] = sync_connection
+    if _SCHEMA:
+        config.attributes["schema"] = _SCHEMA
     command.upgrade(config, "head")
 
 
@@ -81,12 +158,13 @@ class ModelMock:
         self.reply = json.dumps(
             {
                 "status": "ready",
-                "class": "ресурсы",
+                "class": "resources",
                 "text": "Контейнер payment, вероятно, достиг лимита памяти.",
                 "fact_ids": ["F1", "F2"],
             }
         )
         self.fail: str | None = None
+        self.version = "test-model:1b-q4_K_M"
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -101,7 +179,7 @@ class ModelMock:
         return httpx.Response(
             200,
             json={
-                "model": "test-model:1b-q4_K_M",
+                "model": self.version,
                 "message": {"role": "assistant", "content": self.reply},
                 "done": True,
                 "done_reason": "stop",
@@ -171,15 +249,15 @@ async def running_app(**overrides):
     keep_db = overrides.pop("keep_db", False)
     model = ModelMock()
     net.set_transport_override("model", httpx.MockTransport(model.handler))
-    if not IS_POSTGRES and not keep_db:
+    if _SCHEMA:
+        if not keep_db:
+            await asyncio.to_thread(_reset_schema, TEST_DATABASE_URL, _SCHEMA)
+    elif not keep_db:
         Path(TEST_DATABASE_URL.split("///", 1)[1]).unlink(missing_ok=True)
-    app = create_app(make_settings(**overrides))
+    app = create_app(make_settings(**overrides), schema=_SCHEMA)
     ctx = app.state.ctx
     try:
         async with ctx.engine.begin() as connection:
-            if IS_POSTGRES and not keep_db:
-                await connection.execute(text("DROP SCHEMA public CASCADE"))
-                await connection.execute(text("CREATE SCHEMA public"))
             await connection.run_sync(run_migrations)
         async with app.router.lifespan_context(app):
             async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:

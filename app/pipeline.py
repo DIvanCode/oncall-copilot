@@ -103,6 +103,9 @@ def _fact_rows(analysis_id: int, drafts: Iterable[FactDraft]) -> list[Fact]:
             unit=draft.unit,
             text=draft.text,
             ref=draft.ref,
+            kind=draft.kind,
+            status=draft.status,
+            detail=draft.detail,
         )
         for draft in drafts
     ]
